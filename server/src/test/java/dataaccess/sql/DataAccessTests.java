@@ -1,19 +1,12 @@
 package dataaccess.sql;
 
 import dataaccess.*;
+import chess.*;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import services.ClearService;
-import services.GameService;
-import services.UserService;
-
+import services.*;
 import java.util.*;
-
 import static org.junit.jupiter.api.Assertions.*;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class DataAccessTests {
     static DatabaseManager dataAccess;
@@ -34,16 +27,17 @@ public class DataAccessTests {
     static GameService game = new GameService();
     static String authToken;
     static int gameId;
+    static String username = "PoorHaymitch";
 
 
     // Registers a user, saves their authToken, creates a game, and saves the games gameId
     @BeforeEach
     void addStartValues() throws InputException {
         clear.clearDB(authData, userData, gameData);
-        List<String> registerInfo = new ArrayList<>(Arrays.asList("BeeMovieBabe", "#KenWasGaslit", "BarryBBenson@honeyhive.edu"));
+        List<String> registerInfo = new ArrayList<>(Arrays.asList(username, "#BoyBeEnThrouGHIt:(", "AlcoholicsUnite@aa.com"));
         Map<String, String> result = user.registerUser(userData, authData, registerInfo);
         authToken = result.get("authToken");
-        gameId = Integer.parseInt(game.addGame(gameData, "My Cabbages!").get("gameID"));
+        gameId = Integer.parseInt(game.addGame(gameData, "ConnectFour").get("gameID"));
     }
 
 
@@ -51,7 +45,7 @@ public class DataAccessTests {
     @Test
     void clearAll() throws InputException {
         addStartValues();
-        game.addGame(gameData, "Bingo");
+        game.addGame(gameData, "ConnectFour");
         clear.clearDB(authData, userData, gameData);
         assertTrue(userData.getUserMap().isEmpty());
         assertTrue(authData.getAuthMap().isEmpty());
@@ -59,118 +53,140 @@ public class DataAccessTests {
     }
 
 
-    // Register: Checks to see if the return value of registerUser() is an unempty map and that values are correct
+    // checks that inputting an authtoken already in use results in an error
     @Test
-    void correctResult() throws InputException {
-        clear.clearDB(authData, userData, gameData);
-        Map<String, String> expected = new HashMap<>(Map.of("status", "200", "username", "BeeMovieBabe"));
-        List<String> registerInfo = new ArrayList<>(Arrays.asList("BeeMovieBabe", "#KenWasGaslit", "BarryBBenson@honeyhive.edu"));
-        Map<String, String> result = user.registerUser(userData, authData, registerInfo);
-        for (Map.Entry<String, String> entry : authData.getAuthMap().entrySet()) {
-            expected.put("authToken", entry.getKey());
+    void alreadyTakenToken() {
+        ArrayList<String> expected = new ArrayList<>(Arrays.asList("403", "Error: Already taken"));
+        try {
+            boolean result = authData.addAuthToken("PoorHaymitch", authToken);
+            System.out.println(result);
         }
-        assertEquals(expected, result, "The return value does not match the expected value");
+        catch (InputException ex) {
+            ArrayList<String> result = new ArrayList<>(Arrays.asList(ex.getErrorCode(), ex.getMessage()));
+            assertEquals(expected, result, "Result did not match expected output");
+        }
     }
 
 
-    // Register: Checks that registerUser() will throw a Input Exception when someone
-    // tries to register with a username that has already been registered
+    // checks that already inputted authtokens are stored and can be retrieved
     @Test
-    void failsUsedUsername() throws InputException {
-        List<String> registerInfo = new ArrayList<>(Arrays.asList("BeeMovieBabe", "#KenWasGaslit", "BarryBBenson@honeyhive.edu"));
-        Map<String, String> result = user.registerUser(userData, authData, registerInfo);
-        Map<String, String> expected = new HashMap<>(Map.of("error", "403", "message", "Error: Already taken"));
-        assertEquals(expected, result, "Result did not match expected output");
+    void authTokensKept() {
+        try {
+            String result = authData.getUsername(authToken);
+            assertEquals(username, result, "Result did not match expected output");
+        }
+        catch (InputException ex) {
+            ArrayList<String> result = new ArrayList<>(Arrays.asList(ex.getErrorCode(), ex.getMessage()));
+            System.out.println(result);
+        };
     }
 
 
-    // Login: Checks that login result is not empty
+    // checks that removed authtokens are removed from database
     @Test
-    void resultNotEmpty() throws InputException {
-        List<String> loginInfo = new ArrayList<>(Arrays.asList("BeeMovieBabe", "#KenWasGaslit"));
-        Map<String, String> result = user.loginUser(userData, authData, loginInfo);
-        assertFalse(result.isEmpty());
+    void authRemoved() {
+        ArrayList<String> expected = new ArrayList<>(Arrays.asList("401", "Error: Unauthorized"));
+        try {
+            authData.removeAuthToken(authToken);
+            String username = authData.getUsername(authToken);
+        }
+        catch (InputException ex) {
+            ArrayList<String> result = new ArrayList<>(Arrays.asList(ex.getErrorCode(), ex.getMessage()));
+            assertEquals(expected, result, "Result did not match expected output");
+        };
     }
 
 
-    // Login: Ensures that program fails when an incorrect password is given
+    // checks that all games made are present in database after insertion
     @Test
-    void wrongPassword() throws InputException {
-        List<String> registerInfo = new ArrayList<>(Arrays.asList("Silhouettes", "Artist:TheRays", "TwoSilhouettes@OnTheShade.click"));
-        Map<String, String> loginInfo = user.registerUser(userData, authData, registerInfo);
-        String authToken = loginInfo.get("authToken");
-        user.logoutUser(authData, authToken);
-        List<String> badInfo = new ArrayList<>(Arrays.asList("Silhouettes", "Artist:Avicii"));
-        Map<String, String> result = user.loginUser(userData, authData, badInfo);
-        Map<String, String> expected = new HashMap<>(Map.of("error", "401", "message", "Error: Unauthorized"));
-        assertEquals(expected, result, "Result did not match expected output");
+    void allGamesPresent() {
+        ArrayList<Integer> gameIds = new ArrayList<>();
+        try {
+            int gameId2 = Integer.parseInt(game.addGame(gameData, "Sorry").get("gameID"));
+            int gameId3 = Integer.parseInt(game.addGame(gameData, "Monopoly").get("gameID"));
+            int gameId4 = Integer.parseInt(game.addGame(gameData, "CardsAgainstHumanity").get("gameID"));
+            gameIds.add(gameId);
+            gameIds.add(gameId2);
+            gameIds.add(gameId3);
+            gameIds.add(gameId4);
+            List<Map<String, Object>> gameList = gameData.getGameList();
+            List<Map<String, Object>> expected = new ArrayList<>();
+            for (int id :gameIds) {
+                expected.add(gameData.getGame(id));
+            }
+            assertEquals(expected, gameList, "Result did not match expected output");
+        }
+        catch (InputException ex) {
+            ArrayList<String> result = new ArrayList<>(Arrays.asList(ex.getErrorCode(), ex.getMessage()));
+            System.out.println(result);
+        }
     }
 
 
-    // Logout: Ensures that a users authToken is removed when they log out
+    // checks that a game can be joined
     @Test
-    void removeAuthToken() throws InputException {
-        user.logoutUser(authData, authToken);
-        assertTrue(authData.getAuthMap().isEmpty());
+    void canJoinGame() {
+        try {
+            boolean result = gameData.joinGame("BBYGurl", "whiteUsername", 1);
+            assertTrue(result, "Result did not match expected output");
+        }
+        catch (InputException ex) {
+            ArrayList<String> result = new ArrayList<>(Arrays.asList(ex.getErrorCode(), ex.getMessage()));
+            System.out.println(result);
+        }
     }
 
 
-    // Logout: Ensures that incorrect authTokens can't be used to log a user out
+    // checks that a game that has been added can be retrieved
     @Test
-    void wrongAuthToken() throws InputException {
-        assertThrows(InputException.class, () -> user.logoutUser(authData, "TotallyNotRandomAuthToken"));
+    void canGetGame() {
+        Map<String, Object> expected = new HashMap<>();
+        expected.put("gameID", String.valueOf(gameId));
+        expected.put("whiteUsername", null);
+        expected.put("blackUsername", null);
+        expected.put("gameName", "ConnectFour");
+        expected.put("game", new ChessGame());
+        try {
+            Map<String, Object> game = gameData.getGame(gameId);
+            assertEquals(expected, game, "Result did not match expected output");
+        }
+        catch (InputException ex) {
+            ArrayList<String> result = new ArrayList<>(Arrays.asList(ex.getErrorCode(), ex.getMessage()));
+            System.out.println(result);
+        }
     }
 
 
-    // List Games: Checks that the correct number of games are listed after adding a new game
+    // checks that user info is stores corrected after being inputted
     @Test
-    void lenList() throws InputException{
-        assertEquals(1, game.getGameList(gameData).size());
-        game.addGame(gameData, "MelonLord");
-        assertEquals(2, game.getGameList(gameData).size());
+    void userInfoCorrect() {
+        Map<String, List<String>> expected = new HashMap<>(Map.of(
+                "PoorHaymitch", Arrays.asList("#BoyBeEnThrouGHIt:(", "AlcoholicsUnite@aa.com"),
+                "BuzzyBoi", Arrays.asList("MyBeeGlassez", "beemovie4ever@obsessedmuch.org"),
+                "JoleneBabe", Arrays.asList("DollysGurl", "dollyville@whodis.click")
+        ));
+        try {
+            Map<String, String> auth2 = user.registerUser(userData, authData, Arrays.asList("BuzzyBoi", "MyBeeGlassez", "beemovie4ever@obsessedmuch.org"));
+            Map<String, String> auth3 = user.registerUser(userData, authData,Arrays.asList("JoleneBabe", "DollysGurl", "dollyville@whodis.click"));
+            user.logoutUser(authData, authToken);
+            user.logoutUser(authData, auth2.get("authToken"));
+            user.logoutUser(authData, auth3.get("authToken"));
+            assertDoesNotThrow(() -> {
+                user.loginUser(userData, authData, Arrays.asList("PoorHaymitch", "#BoyBeEnThrouGHIt:("));
+            });
+            assertDoesNotThrow(() -> {
+                user.loginUser(userData, authData, Arrays.asList("BuzzyBoi", "MyBeeGlassez"));
+            });
+            assertDoesNotThrow(() -> {
+                user.loginUser(userData, authData, Arrays.asList("JoleneBabe", "DollysGurl"));
+            });
+
+        }
+        catch (InputException ex) {
+            ArrayList<String> result = new ArrayList<>(Arrays.asList(ex.getErrorCode(), ex.getMessage()));
+            System.out.println(result);
+        }
     }
 
 
-    // List Games: Checks that getGameList() will throw a NullPointerException when null is passed in
-    @Test
-    void badType() {
-        assertThrows(NullPointerException.class, () -> game.getGameList(null));
-    }
-
-
-    // Create Game: Checks that gameID is returned
-    @Test
-    void hasGameId() throws InputException{
-        assertNotNull(game.addGame(gameData, "JGWentworth877CASHNOW").get("gameID"));
-    }
-
-
-    // Create Game: Checks that a null game name will not be accepted
-    @Test
-    void nullName() throws InputException {
-        Map<String, String> expected = new HashMap<>(Map.of("error", "400", "message", "Error: Bad Request"));
-        Map<String, String> result = game.addGame(gameData, null);
-        assertEquals(expected, result, "Result did not match expected output");
-    }
-
-
-    // Join Game: Checks that joining a game does not make a new game
-    @Test
-    void noNewGame() throws InputException {
-        int numGames = game.getGameList(gameData).size();
-        game.joinGame(gameData, authData, authToken, "WHITE", gameId);
-        int newNumGames = game.getGameList(gameData).size();
-        assertEquals(numGames, newNumGames, "More games than was expected");
-    }
-
-
-    // Join Game: Checks that join will not accept non-uppercase white or black as colors
-    @Test
-    void wrongColor() throws InputException {
-        Map<String, String> expected = new HashMap<>(Map.of("error", "400", "message", "Error: Bad request"));
-        Map<String, String> whiteResult = game.joinGame(gameData, authData, authToken, "white", gameId);
-        Map<String, String> blackResult = game.joinGame(gameData, authData, authToken, "black", gameId);
-        assertEquals(expected, whiteResult, "Result did not match expected output");
-        assertEquals(expected, blackResult, "Result did not match expected output");
-    }
 }

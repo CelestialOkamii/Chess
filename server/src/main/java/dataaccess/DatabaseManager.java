@@ -33,7 +33,7 @@ public class DatabaseManager {
     }
 
 
-    private static final String[] databaseTables = {
+    private static final String[] DatabaseTables = {
             """
         CREATE TABLE IF NOT EXISTS `user_data` (
           `username` varchar(255) NOT NULL,
@@ -69,7 +69,7 @@ public class DatabaseManager {
 
 
     static private void addTables() throws InputException {
-        for (String table : databaseTables) {
+        for (String table : DatabaseTables) {
             try (Connection conn = DatabaseManager.getConnection()) {
                 PreparedStatement stmt = conn.prepareStatement(table);
                 stmt.executeUpdate();

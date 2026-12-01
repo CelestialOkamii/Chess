@@ -3,7 +3,6 @@ package services;
 import dataaccess.*;
 import java.util.*;
 import java.lang.*;
-import java.util.concurrent.atomic.AtomicInteger;
 
 public class GameService {
 
@@ -28,7 +27,6 @@ public class GameService {
             game.put("blackUsername", null);
             game.put("gameName", gameName);
             String gameId = gameData.addGame(game);
-            //System.out.println("GameService ID: " + gameId);
             result.put("status", "200");
             result.put("gameID", gameId);
         }

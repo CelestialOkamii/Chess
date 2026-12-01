@@ -29,7 +29,7 @@ public class GameDataAccess implements GameAccess{
             ResultSet rs = statement.executeQuery();
             while (rs.next()) {
                 Map<String, Object> details = new HashMap<>();
-                details.put("gameID", rs.getInt("game_id"));
+                details.put("gameID", String.valueOf(rs.getInt("game_id")));
                 details.put("whiteUsername", rs.getString("white_username"));
                 details.put("blackUsername", rs.getString("black_username"));
                 details.put("gameName", rs.getString("game_name"));
@@ -104,7 +104,7 @@ public class GameDataAccess implements GameAccess{
                 throw new InputException("401", "Error: Unauthorized");
             }
             else {
-                gameData.put(String.valueOf(gameID), String.valueOf(gameID));
+                gameData.put("gameID", String.valueOf(gameID));
                 gameData.put("whiteUsername", rs.getString("white_username"));
                 gameData.put("blackUsername", rs.getString("black_username"));
                 gameData.put("gameName", rs.getString("game_name"));

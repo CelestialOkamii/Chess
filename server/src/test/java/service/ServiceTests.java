@@ -8,19 +8,10 @@ import static org.junit.jupiter.api.Assertions.*;
 
 public class ServiceTests {
 
-    static DatabaseManager dataAccess;
-
-    static {
-        try {
-            dataAccess = new DatabaseManager();
-        } catch (InputException e) {
-            throw new RuntimeException(e);
-        }
-    }
-
-    static UserAccess userData = dataAccess.getUserData();
-    static AuthAccess authData = dataAccess.getAuthData();
-    static GameAccess gameData = dataAccess.getGameData();
+    static DataAccess dataAccess = new DataAccess();
+    static UserAccess userData = dataAccess;
+    static AuthAccess authData = dataAccess;
+    static GameAccess gameData = dataAccess;
     static ClearService clear = new ClearService();
     static UserService user = new UserService();
     static GameService game = new GameService();
@@ -65,7 +56,7 @@ public class ServiceTests {
     }
 
 
-    // Register: Checks that registerUser() will throw a Input Exception when someone
+    // Register: Checks that registerUser() will throw an Input Exception when someone
     // tries to register with a username that has already been registered
     @Test
     void failsUsedUsername() throws InputException {
@@ -116,7 +107,7 @@ public class ServiceTests {
 
     // List Games: Checks that the correct number of games are listed after adding a new game
     @Test
-    void lenList() throws InputException{
+    void lenList() throws InputException {
         assertEquals(1, game.getGameList(gameData).size());
         game.addGame(gameData, "MelonLord");
         assertEquals(2, game.getGameList(gameData).size());
@@ -132,7 +123,7 @@ public class ServiceTests {
 
     // Create Game: Checks that gameID is returned
     @Test
-    void hasGameId() throws InputException{
+    void hasGameId() throws InputException {
         assertNotNull(game.addGame(gameData, "JGWentworth877CASHNOW").get("gameID"));
     }
 
