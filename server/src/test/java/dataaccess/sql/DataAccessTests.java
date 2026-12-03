@@ -166,8 +166,10 @@ public class DataAccessTests {
                 "JoleneBabe", Arrays.asList("DollysGurl", "dollyville@whodis.click")
         ));
         try {
-            Map<String, String> auth2 = user.registerUser(userData, authData, Arrays.asList("BuzzyBoi", "MyBeeGlassez", "beemovie4ever@obsessedmuch.org"));
-            Map<String, String> auth3 = user.registerUser(userData, authData,Arrays.asList("JoleneBabe", "DollysGurl", "dollyville@whodis.click"));
+            Map<String, String> auth2 = user.registerUser(userData, authData, Arrays.asList("BuzzyBoi", "MyBeeGlassez",
+                    "beemovie4ever@obsessedmuch.org"));
+            Map<String, String> auth3 = user.registerUser(userData, authData,Arrays.asList("JoleneBabe", "DollysGurl",
+                    "dollyville@whodis.click"));
             user.logoutUser(authData, authToken);
             user.logoutUser(authData, auth2.get("authToken"));
             user.logoutUser(authData, auth3.get("authToken"));
