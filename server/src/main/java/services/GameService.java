@@ -34,10 +34,10 @@ public class GameService {
     }
 
 
-    public Map<String, String> joinGame(GameAccess gameData, AuthAccess authData, String authToken, String color, int gameId) throws InputException {
+    public Map<String, String> joinGame(GameAccess gameData, AuthAccess authData, String authToken, String color, int gameID) throws InputException {
         Map<String, String> result = new HashMap<>();
         String username = authData.getUsername(authToken);
-        Map<String, Object> game = gameData.getGame(gameId);
+        Map<String, Object> game = gameData.getGame(gameID);
         if (!color.equals("WHITE") && !color.equals("BLACK")) {
             result.put("error", "400");
             result.put("message", "Error: Bad request");

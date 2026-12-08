@@ -17,18 +17,24 @@ public class HttpInterpreter {
     }
 
 
-    private HttpRequest buildUrl(String endpoint, String body, String authToken) {
+    public HttpInterpreter() {
+        this.client = HttpClient.newHttpClient();
+        this.serverUrl = "http://localhost:8080";
+    }
+
+
+    private HttpRequest buildUrl(String type, String endpoint, String body, String authToken) {
         String url = serverUrl + endpoint;
         HttpRequest.Builder builder = HttpRequest.newBuilder().uri(URI.create(url)).header("Content-Type",
                 "application/json");
         HttpRequest request;
-        if (Objects.equals(endpoint, "/POST")) {
+        if (type.contains("/POST")) {
             request = builder.header("Authorization", authToken).POST(HttpRequest.BodyPublishers.ofString(body)).build();
         }
-        else if (Objects.equals(endpoint, "/PUT")) {
+        else if (type.contains("/PUT")) {
             request = builder.header("Authorization", authToken).PUT(HttpRequest.BodyPublishers.ofString(body)).build();
         }
-        else if (Objects.equals(endpoint, "/GET")) {
+        else if (type.contains("/GET")) {
             request = builder.header("Authorization", authToken).GET().build();
         }
         else {
@@ -38,29 +44,29 @@ public class HttpInterpreter {
     }
 
 
-    public HttpResponse<String> doGet(String endpoint, String authToken) throws FriendlyException {
-        HttpRequest request = buildUrl(endpoint, null, authToken);
-        return sendRequest(request);
+    public String doGet(String type, String endpoint, String authToken) throws FriendlyException {
+        HttpRequest request = buildUrl(type, endpoint, null, authToken);
+        return sendRequest(request).body();
     }
 
 
-    public HttpResponse<String> doPost(String endpoint, String body, String authToken)
+    public String doPost(String type, String endpoint, String body, String authToken)
             throws FriendlyException {
-        HttpRequest request = buildUrl(endpoint, body, authToken);
-        return sendRequest(request);
+        HttpRequest request = buildUrl(type, endpoint, body, authToken);
+        return sendRequest(request).body();
     }
 
 
-    public HttpResponse<String> doPut(String endpoint, String body, String authToken)
+    public String doPut(String type, String endpoint, String body, String authToken)
             throws FriendlyException {
-        HttpRequest request = buildUrl(endpoint, body, authToken);
-        return sendRequest(request);
+        HttpRequest request = buildUrl(type, endpoint, body, authToken);
+        return sendRequest(request).body();
     }
 
 
-    public HttpResponse<String> doDelete(String endpoint, String authToken) throws FriendlyException {
-        HttpRequest request = buildUrl(endpoint, null, authToken);
-        return sendRequest(request);
+    public String doDelete(String type, String endpoint, String authToken) throws FriendlyException {
+        HttpRequest request = buildUrl(type, endpoint, null, authToken);
+        return sendRequest(request).body();
     }
 
 
