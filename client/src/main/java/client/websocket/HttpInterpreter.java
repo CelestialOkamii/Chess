@@ -1,6 +1,5 @@
 package client.websocket;
 
-import java.io.IOException;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
@@ -39,87 +38,43 @@ public class HttpInterpreter {
     }
 
 
-    public HttpResponse<String> doGet(String endpoint, String authToken) throws FriendlyErrorHandler {
+    public HttpResponse<String> doGet(String endpoint, String authToken) throws FriendlyException {
         HttpRequest request = buildUrl(endpoint, null, authToken);
-        HttpResponse<String> response;
-        try {
-            response = sendRequest(request);
-        }
-        catch (FriendlyErrorHandler ex) {
-            throw new FriendlyErrorHandler(response.statusCode(), response.body());
-        }
-        catch (IOException | InterruptedException ex) {
-            throw new RuntimeException("Communication error", ex);
-        }
-        return response;
+        return sendRequest(request);
     }
 
 
     public HttpResponse<String> doPost(String endpoint, String body, String authToken)
-            throws FriendlyErrorHandler {
+            throws FriendlyException {
         HttpRequest request = buildUrl(endpoint, body, authToken);
-        HttpResponse<String> response;
-        try {
-            response = sendRequest(request);
-        }
-        catch (FriendlyErrorHandler ex) {
-            throw new FriendlyErrorHandler(response.statusCode(), response.body());
-        }
-        catch (IOException | InterruptedException ex) {
-            throw new RuntimeException("Communication error", ex);
-        }
-        return response;
+        return sendRequest(request);
     }
 
 
     public HttpResponse<String> doPut(String endpoint, String body, String authToken)
-            throws FriendlyErrorHandler {
+            throws FriendlyException {
         HttpRequest request = buildUrl(endpoint, body, authToken);
-        HttpResponse<String> response;
-        try {
-            response = sendRequest(request);
-        }
-        catch (FriendlyErrorHandler ex) {
-            throw new FriendlyErrorHandler(response.statusCode(), response.body());
-        }
-        catch (IOException | InterruptedException ex) {
-            throw new RuntimeException("Communication error", ex);
-        }
-        return response;
+        return sendRequest(request);
     }
 
 
-    public HttpResponse<String> doDelete(String endpoint, String authToken) throws Exception {
+    public HttpResponse<String> doDelete(String endpoint, String authToken) throws FriendlyException {
         HttpRequest request = buildUrl(endpoint, null, authToken);
-        HttpResponse<String> response;
-        try {
-            response = sendRequest(request);
-        }
-        catch (FriendlyErrorHandler ex) {
-            throw new FriendlyErrorHandler(response.statusCode(), response.body());
-        }
-        catch (IOException | InterruptedException ex) {
-            throw new RuntimeException("Communication error", ex);
-        }
-        return response;
+        return sendRequest(request);
     }
 
 
     private HttpResponse<String> sendRequest(HttpRequest request)
-            throws FriendlyErrorHandler {
+            throws FriendlyException {
         HttpResponse<String> response;
         try {
             response = client.send(request, HttpResponse.BodyHandlers.ofString());
             if (response.statusCode() >= 400) {
-                throw new FriendlyErrorHandler(response.statusCode(), response.body());
+                throw new FriendlyException(response.statusCode(), response.body());
             }
         }
-        catch (IOException ex) {
-            throw new RuntimeException("Unable to communicate with server", ex);
-        }
-        catch (InterruptedException ex) {
-            Thread.currentThread().interrupt();
-            throw new RuntimeException("Request was interrupted", ex);
+        catch (Exception ex) {
+            throw new FriendlyException(ex);
         }
         return response;
     }
