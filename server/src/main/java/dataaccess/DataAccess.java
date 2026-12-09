@@ -110,12 +110,31 @@ public class DataAccess implements UserAccess, GameAccess, AuthAccess{
         return gameData;
     }
 
+
+    @Override
+    public Map<String, Object> getGame(String username, String color, int gameId) {
+        for (Map<String, Object> game : gameData) {
+            if ((int) game.get("gameID") == gameId) {
+                return game;
+            }
+        }
+        return Map.of("Game", "Game doesn't exist");
+    }
+
     @Override
     public String addGame(Map<String, Object> game) throws InputException{
         gameData.add(game);
         int id = gameId.incrementAndGet();
         return Integer.toString(id);
     }
+
+    @Override
+    public boolean updateGame(int gameID, Map<String, Object> game) throws InputException{
+        gameData.remove(game);
+        gameData.add(game);
+        return true;
+    }
+
 
     @Override
     public boolean joinGame(String username, String color, int gameId) {

@@ -76,6 +76,21 @@ public class GameDataAccess implements GameAccess{
         return String.valueOf(id);
     }
 
+
+    @Override
+    public boolean updateGame(int gameID, Map<String, Object> game) throws InputException{
+        try (Connection conn = DatabaseManager.getConnection();
+             PreparedStatement statement = conn.prepareStatement("UPDATE game_data SET " + game + " = ? WHERE game_id = ?")) {
+            statement.setString(1, toJson(new ChessGame()));
+            statement.setString(2, String.valueOf(gameID));
+            statement.executeUpdate();
+        } catch (SQLException ex) {
+            throw new InputException("500", "Error: Internal error in updateGame");
+        }
+        return true;
+    }
+
+
     @Override
     public boolean joinGame(String username, String color, int gameID) throws InputException {
         String team = "white_username";

@@ -33,8 +33,11 @@ public class PreloginRepl {
             if (!command.equals("-q") && !command.equals("quit")) {
                 Map<String, String> operation = chooseRoute(command, params);
                 if (operation.containsKey("authToken")) {
-                    new PostloginRepl(facade, output, operation);
+                    new PostloginRepl(facade, output, operation).run(new Scanner(System.in));
                 }
+            }
+            else {
+                isRunning = false;
             }
         } catch (FriendlyException ex) {
             output.giveError(ex);
@@ -43,6 +46,7 @@ public class PreloginRepl {
 
 
     private Map<String, String> chooseRoute(String command, String[] params) {
+        Map<String, String> result = Map.of("isSuccessful", "false");
         try {
             if (command.equals("-r") || command.equals("-register")) {
                 if (params.length == 3) {
@@ -54,7 +58,6 @@ public class PreloginRepl {
                     output.givePreHelp();
                     output.incorrectParams("You have either entered more items than your username, password, and email " +
                             "or less. Please follow the format provided in the help menu provided above.");
-                    return Map.of("isSuccessful", "false");
                 }
             }
             else if (command.equals("-l") || command.equals("-lohin")) {
@@ -67,12 +70,12 @@ public class PreloginRepl {
                     output.givePreHelp();
                     output.incorrectParams("You have either entered more items than your username, password " +
                             "or less. Please follow the format provided in the help menu provided above.");
-                    return Map.of("isSuccessful", "false");
                 }
             }
         }
         catch (FriendlyException ex) {
             output.giveError(ex);
         }
+        return result;
     }
 }

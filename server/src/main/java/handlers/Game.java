@@ -40,12 +40,50 @@ public class Game {
             return newCtx;
         }
         if (!request.containsKey("gameName")) {
-            result = inAndOut.makeErrorMessage("400", "Error: Bad request");
+            result = inAndOut.makeErrorMessage("400", "Error: Did not provide game name");
         }
         else {
             result = gameService.addGame(gameData, request.get("gameName"));
         }
         return inAndOut.responseToHTTP(result, ctx);
+    }
+
+
+    public Context updateGame(Context ctx) throws InputException {
+        Map<String, String> result = new HashMap<>();
+        Map<String, String> request = inAndOut.requestToJava(ctx);
+        Context newCtx = inAndOut.authenticate(ctx.header("authorization"), ctx);
+        if (newCtx.statusCode() != 200) {
+            return newCtx;
+        }
+        if (!request.containsKey("playerColor") || !request.containsKey("gameID")) {
+            result = inAndOut.makeErrorMessage("400", "Error: Did not provide game id");
+        }
+        else {
+            result = gameService.updateGame(gameData, request.get("playerColor"), Integer.parseInt(request.get("gameID")));
+        }
+        return inAndOut.responseToHTTP(result, ctx);
+    }
+
+
+    public Context getGame(Context ctx) throws InputException {
+        List<Map<String, Object>> finalResult = new ArrayList<>();
+        Map<String, Object> result = new HashMap<>();
+        Map<String, String> request = inAndOut.requestToJava(ctx);
+        Context newCtx = inAndOut.authenticate(ctx.header("authorization"), ctx);
+        if (newCtx.statusCode() != 200) {
+            return newCtx;
+        }
+        if (!request.containsKey("playerColor") || !request.containsKey("gameID")) {
+            result.putAll(inAndOut.makeErrorMessage("400", "Error: Did not provide game id"));
+            finalResult.add(result);
+        }
+        else {
+            result = gameService.getGame(gameData, authData, ctx.header("authorization"),
+                    request.get("playerColor"), Integer.parseInt(request.get("gameID")));
+            finalResult.add(result);
+        }
+        return inAndOut.getToHTTP(finalResult, ctx);
     }
 
 

@@ -101,7 +101,6 @@ public class ServerFacade {
 
     public Map<String, String> joinGame(String authToken, int gameID, String color)
             throws FriendlyException {
-
         String body = """
         {
             "authorization": %s,
@@ -114,5 +113,4 @@ public class ServerFacade {
         Map<String, String> json = gson.fromJson(response, gameMap);
         return gson.fromJson(response, gameMap);
     }
-
 }

@@ -34,6 +34,40 @@ public class GameService {
     }
 
 
+    public Map<String, String> updateGame(GameAccess gameData, String color, int gameID) throws InputException {
+        Map<String, String> result = new HashMap<>();
+
+    }
+
+
+    public Map<String, Object> getGame(GameAccess gameData, AuthAccess authData, String authToken, String color, int gameID)
+    throws InputException {
+        Map<String, Object> result = new HashMap<>();
+        String username = authData.getUsername(authToken);
+        Map<String, Object> game = gameData.getGame(gameID);
+        if (!color.equals("WHITE") && !color.equals("BLACK")) {
+            result.put("error", "400");
+            result.put("message", "Error: Bad request");
+            return result;
+        }
+        else if (color.equals("WHITE")) {
+            color = "whiteUsername";
+        }
+        else {
+            color = "blackUsername";
+        }
+        if (game.get(color) != null) {
+            result.put("error", "403");
+            result.put("message", "Error: Already taken");
+        }
+        else {
+            gameData.joinGame(username, color, gameID);
+            result.put("status", "200");
+        }
+        return result;
+    }
+
+
     public Map<String, String> joinGame(GameAccess gameData, AuthAccess authData, String authToken, String color, int gameID) throws InputException {
         Map<String, String> result = new HashMap<>();
         String username = authData.getUsername(authToken);
@@ -54,7 +88,7 @@ public class GameService {
             result.put("message", "Error: Already taken");
         }
         else {
-            gameData.joinGame(username, color, gameId);
+            gameData.joinGame(username, color, gameID);
             result.put("status", "200");
         }
         return result;
