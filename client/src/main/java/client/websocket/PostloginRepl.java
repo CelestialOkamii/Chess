@@ -1,5 +1,7 @@
 package client.websocket;
 
+import chess.*;
+
 import java.util.*;
 
 public class PostloginRepl {
@@ -71,6 +73,7 @@ public class PostloginRepl {
                 result.put("gameID", gameID.get("gameID"));
                 result.put("playerColor", params[1]);
                 result.put("isSuccessful", "true");
+                new DrawBoard(output).drawBoard(params[1], new ChessGame().getBoard());
             }
             else {
                 output.givePreHelp();
@@ -85,6 +88,7 @@ public class PostloginRepl {
                     int gameID = Integer.getInteger(params[0]);
                     result.put("isSuccessful", String.valueOf(joinGame(gameID, params[1])));
                     result.put("playerColor", params[1]);
+                    new DrawBoard(output).drawBoard(params[1], new ChessGame().getBoard());
                 }
                 else if (!canBeInt(params[0])) {
                     output.givePreHelp();
@@ -108,6 +112,7 @@ public class PostloginRepl {
                 result.put("isSuccessful", "true");
                 result.put("playerColor", "white");
                 result.put("observing", true);
+                new DrawBoard(output).drawBoard("white", new ChessGame().getBoard());
             }
         }
         else {
