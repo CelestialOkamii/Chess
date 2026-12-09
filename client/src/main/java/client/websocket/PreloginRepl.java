@@ -15,6 +15,7 @@ public class PreloginRepl {
     public void run(Scanner scanner) {
         output.opening();
         while (isRunning) {
+            System.out.print()
             String line = scanner.nextLine();
             try {
                 eval(line);

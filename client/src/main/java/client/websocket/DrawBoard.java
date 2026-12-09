@@ -103,8 +103,9 @@ public class DrawBoard {
                     builder.append(makeTile(tileColor.get(col), pieceColor, piece));
                 }
             }
+            builder.append("\n");
         }
-        output.drawBoard(builder);
+        System.out.print(builder);
     }
 
 

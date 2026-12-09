@@ -47,18 +47,18 @@ public class PostloginRepl {
                 }
             }
         } catch (FriendlyException ex) {
-            output.giveError(ex);
+            output.giveError(ex.getMessage());
         }
     }
 
 
     private Map<String, Object> chooseRoute(String command, String[] params) throws FriendlyException {
         Map<String, Object> result = new HashMap<>(Map.of("isSuccessful", "false"));
-        if (command.equals("-lo") || command.equals("-logout")) {
+        if (command.equals("-logout")) {
             // -l
             result.put("isSuccessful", String.valueOf(logout()));
         }
-        else if (command.equals("-gl") || command.equals("-gamelist")) {
+        else if (command.equals("-gamelist")) {
             //  -gl
             List<Map<String, Object>> possResult = getGameList();
             if (!possResult.isEmpty()) {
@@ -66,8 +66,8 @@ public class PostloginRepl {
                 result.put("games", possResult);
             }
         }
-        else if (command.equals("-ag") || command.equals("-addgame")) {
-            // -ag gameID color
+        else if (command.equals("-makegame")) {
+            // -mg gameID color
             if (params.length == 2 && params[1].equals("white") || params[1].equals("black")) {
                 Map<String, Object> gameID = addGame(params[0], params[1]);
                 result.put("gameID", gameID.get("gameID"));
@@ -76,12 +76,12 @@ public class PostloginRepl {
                 new DrawBoard(output).drawBoard(params[1], new ChessGame().getBoard());
             }
             else {
-                output.givePreHelp();
+                output.givePostHelp();
                 output.incorrectParams("You have either entered more items than your username, password, and email " +
                         "or less. Please follow the format provided in the help menu provided above.");
             }
         }
-        else if (command.equals("-jg") || command.equals("-joingame")) {
+        else if (command.equals("-joingame")) {
             // -jg gameID color
             if (params.length == 2 ) {
                 if (canBeInt(params[0]) && params[1].equals("white") || params[1].equals("black")) {
@@ -91,21 +91,21 @@ public class PostloginRepl {
                     new DrawBoard(output).drawBoard(params[1], new ChessGame().getBoard());
                 }
                 else if (!canBeInt(params[0])) {
-                    output.givePreHelp();
+                    output.givePostHelp();
                     output.incorrectParams("You have not provided a valid game id please try again.");
                 }
                 else {
-                    output.givePreHelp();
+                    output.givePostHelp();
                     output.incorrectParams("You have not provided a valid color please try again.");
                 }
             }
             else {
-                output.givePreHelp();
+                output.givePostHelp();
                 output.incorrectParams("You have either entered more items than your username, password, and email " +
                         "or less. Please follow the format provided in the help menu provided above.");
             }
         }
-        else if (command.equals("-og") || command.equals("-observegame")) {
+        else if (command.equals("-observegame")) {
             // -og gameID
             if (params.length == 1 && canBeInt(params[0])) {
                 result.put("gameID", params[0]);
