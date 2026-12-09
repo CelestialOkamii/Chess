@@ -60,7 +60,7 @@ public class Game {
             result = inAndOut.makeErrorMessage("400", "Error: Did not provide game id");
         }
         else {
-            result = gameService.updateGame(gameData, request.get("playerColor"), Integer.parseInt(request.get("gameID")));
+            result = gameService.updateGame(gameData, request.get("playerColor"), request.get("move"), Integer.parseInt(request.get("gameID")));
         }
         return inAndOut.responseToHTTP(result, ctx);
     }
