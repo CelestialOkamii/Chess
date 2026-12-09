@@ -4,6 +4,7 @@ import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
+import java.util.Map;
 import java.util.Objects;
 
 public class HttpInterpreter {
@@ -25,14 +26,15 @@ public class HttpInterpreter {
 
     private HttpRequest buildUrl(String type, String endpoint, String body, String authToken) {
         String url = serverUrl + endpoint;
-        HttpRequest.Builder builder = HttpRequest.newBuilder().uri(URI.create(url)).header("Content-Type",
-                "application/json");
+        HttpRequest.Builder builder = HttpRequest.newBuilder().uri(URI.create(url));
         HttpRequest request;
         if (type.contains("/POST")) {
-            request = builder.header("Authorization", authToken).POST(HttpRequest.BodyPublishers.ofString(body)).build();
+            request = builder.header("Authorization", authToken).header("Content-Type",
+                    "application/json").POST(HttpRequest.BodyPublishers.ofString(body)).build();
         }
         else if (type.contains("/PUT")) {
-            request = builder.header("Authorization", authToken).PUT(HttpRequest.BodyPublishers.ofString(body)).build();
+            request = builder.header("Authorization", authToken).header("Content-Type",
+                    "application/json").PUT(HttpRequest.BodyPublishers.ofString(body)).build();
         }
         else if (type.contains("/GET")) {
             request = builder.header("Authorization", authToken).GET().build();
@@ -44,8 +46,20 @@ public class HttpInterpreter {
     }
 
 
-    public String doGet(String type, String endpoint, String authToken) throws FriendlyException {
-        HttpRequest request = buildUrl(type, endpoint, null, authToken);
+    private HttpRequest makeSpecialGet(Map<String, String> gameDetails, String authToken) {
+        String url = serverUrl + "/game?gameID=" + gameDetails.get("gameID") + "&playerColor=" + gameDetails.get("playerColor");
+        return HttpRequest.newBuilder().uri(URI.create(url)).header("Authorization", authToken).GET().build();
+    }
+
+
+    public String doGet(String type, String endpoint, Map<String, String> gameDetails, String authToken) throws FriendlyException {
+        HttpRequest request;
+        if (endpoint.equals("/game")) {
+            request = buildUrl(type, endpoint, null, authToken);
+        }
+        else {
+            request = makeSpecialGet(gameDetails, authToken);
+        }
         return sendRequest(request).body();
     }
 

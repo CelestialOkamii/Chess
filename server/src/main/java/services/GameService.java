@@ -35,7 +35,7 @@ public class GameService {
     }
 
 
-    public Map<String, String> updateGame(GameAccess gameData, String move, String color, String promotionPiece, int gameID) throws InputException {
+    public Map<String, String> updateGame(GameAccess gameData, String move, String color, int gameID, String promotionPiece) throws InputException {
         Map<String, String> result = new HashMap<>();
         Map<String, Object> gameDetails = gameData.getGame(gameID);
         ChessGame game = (ChessGame) gameDetails.get("game");
@@ -87,12 +87,7 @@ public class GameService {
         Map<String, Object> result = new HashMap<>();
         String username = authData.getUsername(authToken);
         Map<String, Object> game = gameData.getGame(gameID);
-        if (!color.equals("WHITE") && !color.equals("BLACK")) {
-            result.put("error", "400");
-            result.put("message", "Error: Bad request");
-            return result;
-        }
-        else if (color.equals("WHITE")) {
+        if (color.equals("white")) {
             color = "whiteUsername";
         }
         else {

@@ -19,9 +19,17 @@ public class InAndOut {
 
     public Map<String, String> requestToJava(Context ctx) {
         Type type = new TypeToken<Map<String, String>>(){}.getType();
-        String path = ctx.path();
-        Map<String, String> auth = gson.fromJson(ctx.body(), type);
         return gson.fromJson(ctx.body(), type);
+    }
+
+
+    public Map<String, String> getRequestToJava(Context ctx) {
+        Map<String, String> request = new HashMap<>();
+        String gameID = ctx.pathParam("gameID");
+        request.put("gameID", gameID);
+        request.put("playerColor", ctx.queryParam("playerColor"));
+
+        return request;
     }
 
 

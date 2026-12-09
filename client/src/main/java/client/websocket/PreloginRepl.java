@@ -46,7 +46,7 @@ public class PreloginRepl {
 
 
     private Map<String, String> chooseRoute(String command, String[] params) {
-        Map<String, String> result = Map.of("isSuccessful", "false");
+        Map<String, String> result = new HashMap<>(Map.of("isSuccessful", "false"));
         try {
             if (command.equals("-r") || command.equals("-register")) {
                 if (params.length == 3) {
@@ -60,7 +60,7 @@ public class PreloginRepl {
                             "or less. Please follow the format provided in the help menu provided above.");
                 }
             }
-            else if (command.equals("-l") || command.equals("-lohin")) {
+            else if (command.equals("-l") || command.equals("-login")) {
                 if (params.length == 2) {
                     Map<String, String> authInfo = facade.login(params[0], params[1]);
                     output.successfulOperation("login");
@@ -71,6 +71,10 @@ public class PreloginRepl {
                     output.incorrectParams("You have either entered more items than your username, password " +
                             "or less. Please follow the format provided in the help menu provided above.");
                 }
+            }
+            else {
+                output.givePreHelp();
+                output.invalidCommand("You have given an unknown command. Please give a command from the options above.");
             }
         }
         catch (FriendlyException ex) {

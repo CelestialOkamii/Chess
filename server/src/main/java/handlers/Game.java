@@ -60,7 +60,7 @@ public class Game {
             result = inAndOut.makeErrorMessage("400", "Error: Did not provide game id");
         }
         else {
-            result = gameService.updateGame(gameData, request.get("playerColor"), request.get("move"), Integer.parseInt(request.get("gameID")));
+            result = gameService.updateGame(gameData, request.get("playerColor"), request.get("move"), Integer.parseInt(request.get("gameID")), request.get("promotionPiece"));
         }
         return inAndOut.responseToHTTP(result, ctx);
     }
@@ -69,14 +69,10 @@ public class Game {
     public Context getGame(Context ctx) throws InputException {
         List<Map<String, Object>> finalResult = new ArrayList<>();
         Map<String, Object> result = new HashMap<>();
-        Map<String, String> request = inAndOut.requestToJava(ctx);
+        Map<String, String> request = inAndOut.getRequestToJava(ctx);
         Context newCtx = inAndOut.authenticate(ctx.header("authorization"), ctx);
         if (newCtx.statusCode() != 200) {
             return newCtx;
-        }
-        if (!request.containsKey("playerColor") || !request.containsKey("gameID")) {
-            result.putAll(inAndOut.makeErrorMessage("400", "Error: Did not provide game id"));
-            finalResult.add(result);
         }
         else {
             result = gameService.getGame(gameData, authData, ctx.header("authorization"),
