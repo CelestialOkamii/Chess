@@ -64,18 +64,18 @@ public class ServerFacade {
             "authorization": %s
         }
         """.formatted(authToken);
-        String response = interpreter.doPost("/DELETE", "/session", body, "");
+        interpreter.doPost("/DELETE", "/session", body, "");
     }
 
 
     public List<Map<String, Object>> listGames(String authToken) throws FriendlyException {
-        String response = interpreter.doGet("/GET", "/game", null, "");
+        String response = interpreter.doGet("/GET", "/game", null, authToken);
         Type gameList = new TypeToken<List<Map<String, Object>>>() {}.getType();
         return gson.fromJson(response, gameList);
     }
 
 
-    public Map<String, String> addGame(String authToken, String gameName)
+    public Map<String, Object> addGame(String authToken, String gameName)
             throws FriendlyException {
         String body = """
         {
@@ -104,7 +104,7 @@ public class ServerFacade {
     //make update games endpoint contain gameid
 
 
-    public Map<String, String> joinGame(String authToken, int gameID, String color)
+    public Map<String, Object> joinGame(String authToken, int gameID, String color)
             throws FriendlyException {
         String body = """
         {

@@ -27,9 +27,9 @@ public class GameService {
             game.put("whiteUsername", null);
             game.put("blackUsername", null);
             game.put("gameName", gameName);
-            String gameId = gameData.addGame(game);
+            String gameID = gameData.addGame(game);
             result.put("status", "200");
-            result.put("gameID", gameId);
+            result.put("gameID", gameID);
         }
         return result;
     }

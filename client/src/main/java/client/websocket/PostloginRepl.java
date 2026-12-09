@@ -7,13 +7,11 @@ public class PostloginRepl {
     private final ServerFacade facade;
     private final ClientOutput output;
     private boolean isRunning = true;
-    private String username;
     private String authToken;
 
     public PostloginRepl(ServerFacade facade, ClientOutput output, Map<String, String> authInfo) {
         this.facade = facade;
         this.output = output;
-        this.username = authInfo.get("username");
         this.authToken = authInfo.get("authToken");
     }
 
@@ -35,8 +33,16 @@ public class PostloginRepl {
             String command = (tokens.length > 0) ? tokens[0].toLowerCase() : "";
             String[] params = Arrays.copyOfRange(tokens, 1, tokens.length);
             Map<String, Object> operationInfo = chooseRoute(command, params);
-            if (operationInfo.containsKey("isSuccessful")) {
-
+            if (operationInfo.get("isSuccessful").equals("true")) {
+                if (command.equals("-lo") || command.equals("-logout")) {
+                    isRunning = false;
+                }
+                else if (!command.equals("-gl") && !command.equals("-gamelist")) {
+                    new GameRepl(facade, output, authToken, operationInfo).run(new Scanner(System.in), command);
+                }
+                else {
+                    output.giveGameList(operationInfo.get("games"));
+                }
             }
         } catch (FriendlyException ex) {
             output.giveError(ex);
@@ -44,12 +50,14 @@ public class PostloginRepl {
     }
 
 
-    private Map<String, Object> chooseRoute(String command, String[] params) {
+    private Map<String, Object> chooseRoute(String command, String[] params) throws FriendlyException {
         Map<String, Object> result = new HashMap<>(Map.of("isSuccessful", "false"));
         if (command.equals("-lo") || command.equals("-logout")) {
+            // -l
             result.put("isSuccessful", String.valueOf(logout()));
         }
         else if (command.equals("-gl") || command.equals("-gamelist")) {
+            //  -gl
             List<Map<String, Object>> possResult = getGameList();
             if (!possResult.isEmpty()) {
                 result.put("isSuccessful", String.valueOf(logout()));
@@ -57,9 +65,11 @@ public class PostloginRepl {
             }
         }
         else if (command.equals("-ag") || command.equals("-addgame")) {
-            if (params.length == 1) {
-                Map<String, String> gameID = addGame(params[0]);
+            // -ag gameID color
+            if (params.length == 2 && params[1].equals("white") || params[1].equals("black")) {
+                Map<String, Object> gameID = addGame(params[0], params[1]);
                 result.put("gameID", gameID.get("gameID"));
+                result.put("playerColor", params[1]);
                 result.put("isSuccessful", "true");
             }
             else {
@@ -69,10 +79,12 @@ public class PostloginRepl {
             }
         }
         else if (command.equals("-jg") || command.equals("-joingame")) {
+            // -jg gameID color
             if (params.length == 2 ) {
                 if (canBeInt(params[0]) && params[1].equals("white") || params[1].equals("black")) {
                     int gameID = Integer.getInteger(params[0]);
                     result.put("isSuccessful", String.valueOf(joinGame(gameID, params[1])));
+                    result.put("playerColor", params[1]);
                 }
                 else if (!canBeInt(params[0])) {
                     output.givePreHelp();
@@ -90,8 +102,12 @@ public class PostloginRepl {
             }
         }
         else if (command.equals("-og") || command.equals("-observegame")) {
+            // -og gameID
             if (params.length == 1 && canBeInt(params[0])) {
-                result = observeGame();
+                result.put("gameID", params[0]);
+                result.put("isSuccessful", "true");
+                result.put("playerColor", "white");
+                result.put("observing", true);
             }
         }
         else {
@@ -138,17 +154,29 @@ public class PostloginRepl {
     }
 
 
-    private Map<String, String> addGame(String gameName) {
-
+    private Map<String, Object> addGame(String gameName, String color) {
+        Map<String, Object> result = new HashMap<>(Map.of("isSuccessful", "false"));
+        try {
+            result = facade.addGame(authToken, gameName);
+            facade.joinGame(authToken, Integer.getInteger((String) result.get("gameID")), color);
+            result.put("isSuccessful", "true");
+        }
+        catch (FriendlyException ex) {
+            output.giveError(ex);
+        }
+        return result;
     }
 
 
-    private Map<String, String> joinGame() {
-
-    }
-
-
-    private Map<String, String> observeGame() {
-
+    private Map<String, Object> joinGame(int gameID, String color) {
+        Map<String, Object> result = new HashMap<>(Map.of("isSuccessful", "false"));
+        try {
+            result = facade.joinGame(authToken, gameID, color);
+            result.put("isSuccessful", "true");
+        }
+        catch (FriendlyException ex) {
+            output.giveError(ex);
+        }
+        return result;
     }
 }
