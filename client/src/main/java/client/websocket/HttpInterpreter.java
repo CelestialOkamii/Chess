@@ -1,5 +1,8 @@
 package client.websocket;
 
+import com.google.gson.Gson;
+import com.google.gson.reflect.TypeToken;
+import java.lang.reflect.Type;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
@@ -10,6 +13,7 @@ public class HttpInterpreter {
 
     private final HttpClient client;
     private final String serverUrl;
+    Gson gson = new Gson();
 
     public HttpInterpreter(int port) {
         this.client = HttpClient.newHttpClient();
@@ -89,7 +93,9 @@ public class HttpInterpreter {
         try {
             response = client.send(request, HttpResponse.BodyHandlers.ofString());
             if (response.statusCode() >= 400) {
-                throw new FriendlyException(response.statusCode(), response.body());
+                Type errorMap = new TypeToken<Map<String, String>>() {}.getType();
+                Map<String, String> error = gson.fromJson(response.body(), errorMap);
+                throw new FriendlyException(response.statusCode(), error.get("message"));
             }
         }
         catch (Exception ex) {

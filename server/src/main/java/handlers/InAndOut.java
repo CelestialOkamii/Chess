@@ -34,7 +34,7 @@ public class InAndOut {
     public Context responseToHTTP(Map<String, String> response, Context ctx) {
         if(response.containsKey("error")) {
             int errorCode = Integer.parseInt(response.get("error"));
-            String json = gson.toJson(response.get("message"));
+            String json = gson.toJson(Map.of("message", response.get("message")));
             ctx.status(errorCode).result(json);
         }
         else {
@@ -49,16 +49,10 @@ public class InAndOut {
     }
 
 
-    public Context getToHTTP(List<Map<String, Object>> result, boolean isList, Context ctx) {
+    public Context getToHTTP(List<Map<String, Object>> result, Context ctx) {
         ctx.status(200);
-        if(!isList) {
-            String json = gson.toJson(result.getFirst());
-            ctx.result(json);
-        }
-        else {
-            String json = gson.toJson(result);
-            ctx.result(json);
-        }
+        String json = gson.toJson(Map.of("games", result));
+        ctx.result(json);
         return ctx;
     }
 

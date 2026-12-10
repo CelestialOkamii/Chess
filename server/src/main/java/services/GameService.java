@@ -47,12 +47,12 @@ public class GameService {
         Map<String, String> result = new HashMap<>();
         String username = authData.getUsername(authToken);
         Map<String, Object> game = gameData.getGame(gameInfo);
-        if (!color.equals("white") && !color.equals("black")) {
+        if (!color.equalsIgnoreCase("white") && !color.equalsIgnoreCase("black")) {
             result.put("error", "400");
             result.put("message", "Error: The color you provided is not an option. Please choose white or black.");
             return result;
         }
-        else if (color.equals("white")) {
+        else if (color.equalsIgnoreCase("white")) {
             color = "whiteUsername";
         }
         else {

@@ -63,7 +63,8 @@ public class ServiceTests {
     void failsUsedUsername() throws InputException {
         List<String> registerInfo = new ArrayList<>(Arrays.asList("BeeMovieBabe", "#KenWasGaslit", "BarryBBenson@honeyhive.edu"));
         Map<String, String> result = user.registerUser(userData, authData, registerInfo);
-        Map<String, String> expected = new HashMap<>(Map.of("error", "403", "message", "Error: Already taken"));
+        Map<String, String> expected = new HashMap<>(Map.of("error", "403", "message", "Error: This username " +
+                "has already been taken, please choose another."));
         assertEquals(expected, result, "Result did not match expected output");
     }
 
@@ -109,7 +110,8 @@ public class ServiceTests {
     // Create Game: Checks that a null game name will not be accepted
     @Test
     void nullName() throws InputException {
-        Map<String, String> expected = new HashMap<>(Map.of("error", "400", "message", "Error: Bad Request"));
+        Map<String, String> expected = new HashMap<>(Map.of("error", "400", "message", "Error: You have not " +
+                "provided a name for the game you wish to make. Please follow the format shown above to make a game."));
         Map<String, String> result = game.addGame(gameData, null);
         assertEquals(expected, result, "Result did not match expected output");
     }

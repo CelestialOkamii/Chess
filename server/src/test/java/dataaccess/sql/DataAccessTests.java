@@ -57,7 +57,7 @@ public class DataAccessTests {
     // checks that inputting an authtoken already in use results in an error
     @Test
     void alreadyTakenToken() {
-        ArrayList<String> expected = new ArrayList<>(Arrays.asList("403", "Error: Already taken"));
+        ArrayList<String> expected = new ArrayList<>(Arrays.asList("403", "Error: You are currently already logged in."));
         try {
             boolean result = authData.addAuthToken("PoorHaymitch", authToken);
             System.out.println(result);
@@ -86,7 +86,8 @@ public class DataAccessTests {
     // checks that removed authtokens are removed from database
     @Test
     void authRemoved() {
-        ArrayList<String> expected = new ArrayList<>(Arrays.asList("401", "Error: Unauthorized"));
+        ArrayList<String> expected = new ArrayList<>(Arrays.asList("401", "Error: You are not logged in, please login to " +
+                "make this command."));
         try {
             authData.removeAuthToken(authToken);
             authData.getUsername(authToken);

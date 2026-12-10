@@ -72,9 +72,9 @@ public class ClientOutput {
         System.out.println(operation + "-logout" + description + "    - Log out of your account" + reset);
         System.out.println(operation + "-gamelist" + description + "    - Display all available games" + reset);
         System.out.println(operation + "-makegame <GAME NAME> <PLAYER COLOR>" + description + "    - Create a new game" + reset);
-        System.out.println(operation + "-joingame <GAME NUMBER> <PLAYER COLOR>" + description + "    - Join an existing " +
+        System.out.println(operation + "-joingame <GAME NAME> <PLAYER COLOR>" + description + "    - Join an existing " +
                 "game as White or Black" + reset);
-        System.out.println(operation + "-observegame <GAME NUMBER>" + description + "    - Watch an existing game without playing" + reset);
+        System.out.println(operation + "-observegame <GAME NAME>" + description + "    - Watch an existing game without playing" + reset);
     }
 
 

@@ -71,8 +71,9 @@ public class ServerFacade {
 
     public List<Map<String, Object>> listGames(String authToken) throws FriendlyException {
         String response = interpreter.doGet("/GET", "/game", null, authToken);
-        Type gameList = new TypeToken<List<Map<String, Object>>>() {}.getType();
-        return gson.fromJson(response, gameList);
+        Type gameMap = new TypeToken<Map<String, Object>>() {}.getType();
+        Map<String, List<Map<String, Object>>> result = gson.fromJson(response, gameMap);
+        return result.get("games");
     }
 
 
@@ -97,7 +98,8 @@ public class ServerFacade {
                 ));
         String response = interpreter.doGet("/GET", "/game?gameName=", gameDetails, authToken);
         Type gameMap = new TypeToken<Map<String, Object>>() {}.getType();
-        return gson.fromJson(response, gameMap);
+        Map<String, List<Map<String, Object>>> result = gson.fromJson(response, gameMap);
+        return result.get("games").getFirst();
     }
 
 

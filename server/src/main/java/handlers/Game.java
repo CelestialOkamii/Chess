@@ -29,7 +29,7 @@ public class Game {
             return newCtx;
         }
         List<Map<String, Object>> result = gameService.getGameList(gameData);
-        return inAndOut.getToHTTP(result, true,  ctx);
+        return inAndOut.getToHTTP(result, ctx);
     }
 
     public Context addGame(Context ctx) throws InputException {
@@ -80,7 +80,7 @@ public class Game {
             result = gameService.getGame(gameData, request.get("gameName"));
             finalResult.add(result);
         }
-        return inAndOut.getToHTTP(finalResult, false, ctx);
+        return inAndOut.getToHTTP(finalResult, ctx);
     }
 
 
