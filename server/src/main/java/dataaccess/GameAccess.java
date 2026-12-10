@@ -11,6 +11,6 @@ public interface GameAccess {
     void clearGames() throws InputException;
     String addGame(Map<String, Object> game) throws InputException;
     boolean updateGame(int gameID, Map<String, Object> game) throws InputException;
-    Map<String, Object> getGame(String gameName) throws InputException;
-    boolean joinGame(String username, String color, String gameName) throws InputException;
+    Map<String, Object> getGame(Object gameInfo) throws InputException;
+    boolean joinGame(String username, String color, Object gameInfo) throws InputException;
 }

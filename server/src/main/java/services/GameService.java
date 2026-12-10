@@ -20,7 +20,8 @@ public class GameService {
         Map<String, String> result = new HashMap<>();
         if (gameName == null) {
             result.put("error", "400");
-            result.put("message", "Error: Bad Request");
+            result.put("message", "Error: You have not provided a name for the game you wish to make. Please follow the " +
+                    "format shown above to make a game.");
         }
         else {
             Map<String, Object> game = new HashMap<>();
@@ -88,16 +89,16 @@ public class GameService {
     }
 
 
-    public Map<String, String> joinGame(GameAccess gameData, AuthAccess authData, String authToken, String color, String gameName) throws InputException {
+    public Map<String, String> joinGame(GameAccess gameData, AuthAccess authData, String authToken, String color, Object gameInfo) throws InputException {
         Map<String, String> result = new HashMap<>();
         String username = authData.getUsername(authToken);
-        Map<String, Object> game = gameData.getGame(gameName);
-        if (!color.equals("WHITE") && !color.equals("BLACK")) {
+        Map<String, Object> game = gameData.getGame(gameInfo);
+        if (!color.equals("white") && !color.equals("black")) {
             result.put("error", "400");
-            result.put("message", "Error: Bad request");
+            result.put("message", "Error: The color you provided is not an option. Please choose white or black.");
             return result;
         }
-        else if (color.equals("WHITE")) {
+        else if (color.equals("white")) {
             color = "whiteUsername";
         }
         else {
@@ -105,10 +106,10 @@ public class GameService {
         }
         if (game.get(color) != null) {
             result.put("error", "403");
-            result.put("message", "Error: Already taken");
+            result.put("message", "Error: This color is already taken, please choose another if you wish to join.");
         }
         else {
-            gameData.joinGame(username, color, (String) game.get("gameID"));
+            gameData.joinGame(username, color, gameInfo);
             result.put("status", "200");
         }
         return result;

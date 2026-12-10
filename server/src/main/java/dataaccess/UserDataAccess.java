@@ -47,7 +47,7 @@ public class UserDataAccess implements UserAccess{
             statement.setString(1, username);
             ResultSet rs = statement.executeQuery();
             if (rs.next()) {
-                throw new InputException("403", "Error: Already taken");
+                throw new InputException("403", "Error: This username is already taken, please choose another.");
             }
             else {
                 String addStatement = "INSERT INTO user_data (username, password, email) VALUES (?, ?, ?)";
@@ -71,7 +71,7 @@ public class UserDataAccess implements UserAccess{
             statement.setString(1, username);
             ResultSet rs = statement.executeQuery();
             if (!rs.next()) {
-                throw new InputException("401", "Error: Unauthorized");
+                throw new InputException("401", "Error: We have no record of you in our files. Please register to create an account.");
             }
             else {
                 userData.add(rs.getString("username"));

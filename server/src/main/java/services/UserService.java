@@ -13,7 +13,7 @@ public class UserService {
         try {
             userData.getUserData(registerInfo.getFirst());
             result.put("error", "403");
-            result.put("message", "Error: Already taken");
+            result.put("message", "Error: This username has already been taken, please choose another.");
         } catch (InputException e) {
             userData.addUser(registerInfo.get(0), registerInfo.get(1), registerInfo.get(2));
             String authToken = UUID.randomUUID().toString();
@@ -31,7 +31,7 @@ public class UserService {
         List<String> userInfo = userData.getUserData(loginInfo.getFirst());
         if (!isPasswordCorrect(loginInfo.get(1), userInfo.get(1))) {
             result.put("error", "401");
-            result.put("message", "Error: Unauthorized");
+            result.put("message", "Error: The password provided does not match the one one file, please try again.");
             return result;
         }
         String authToken = UUID.randomUUID().toString();

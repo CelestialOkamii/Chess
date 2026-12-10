@@ -25,7 +25,8 @@ public class User {
         Map<String, String> result = new HashMap<>();
         Map<String, String> request = inAndOut.requestToJava(ctx);
         if (request.size() != 3) {
-            result = inAndOut.makeErrorMessage("400", "Error: Bad request");
+            result = inAndOut.makeErrorMessage("400", "Error: You have provided to much or too little " +
+                    "information. Please enter your information in the format shown above.");
         }
         else {
             List<String> userInfo = new ArrayList<>(Arrays.asList(request.get("username"), request.get("password"), request.get("email")));
@@ -43,7 +44,8 @@ public class User {
         Map<String, String> result = new HashMap<>();
         Map<String, String> request = inAndOut.requestToJava(ctx);
         if (!request.containsKey("username") || !request.containsKey("password")) {
-            result = inAndOut.makeErrorMessage("400", "Error: Bad request");
+            result = inAndOut.makeErrorMessage("400", "Error: You have failed to provide either your " +
+                    "username or password. Please try again.");
         }
         else {
             List<String> loginInfo = new ArrayList<>(Arrays.asList(request.get("username"), request.get("password")));

@@ -15,20 +15,20 @@ public class DrawBoard {
     ArrayList<String> blackCols = new ArrayList<>(whiteCols);
     ArrayList<String> blackRows = new ArrayList<>(whiteRows);
     Map<ChessPiece.PieceType, String> whitePieces = new HashMap<>(Map.of(
-            ChessPiece.PieceType.KING, "♔",
-            ChessPiece.PieceType.QUEEN, "♕",
-            ChessPiece.PieceType.BISHOP, "♗",
-            ChessPiece.PieceType.KNIGHT, "♘",
-            ChessPiece.PieceType.ROOK, "♖",
-            ChessPiece.PieceType.PAWN, "♙"
+            ChessPiece.PieceType.KING, "K",
+            ChessPiece.PieceType.QUEEN, "Q",
+            ChessPiece.PieceType.BISHOP, "B",
+            ChessPiece.PieceType.KNIGHT, "N",
+            ChessPiece.PieceType.ROOK, "R",
+            ChessPiece.PieceType.PAWN, "P"
     ));
     Map<ChessPiece.PieceType, String> blackPieces = new HashMap<>(Map.of(
-            ChessPiece.PieceType.KING, "♚",
-            ChessPiece.PieceType.QUEEN, "♛",
-            ChessPiece.PieceType.BISHOP, "♝",
-            ChessPiece.PieceType.KNIGHT, "♞",
-            ChessPiece.PieceType.ROOK, "♜",
-            ChessPiece.PieceType.PAWN, "♟"
+            ChessPiece.PieceType.KING, "K",
+            ChessPiece.PieceType.QUEEN, "Q",
+            ChessPiece.PieceType.BISHOP, "B",
+            ChessPiece.PieceType.KNIGHT, "N",
+            ChessPiece.PieceType.ROOK, "R",
+            ChessPiece.PieceType.PAWN, "P"
     ));
     ArrayList<String> tiles1;
     ArrayList<String> tiles2;
@@ -37,7 +37,7 @@ public class DrawBoard {
     String border = "\u001B[48;2;36;71;53m";
     String labels = "\u001B[38;2;198;166;107m";
     String whitePiece = "\u001B[38;2;245;235;221m";
-    String blackPiece = "\u001B[38;2;41;45;41m";
+    String blackPiece = "\u001B[38;2;15;15;15m";
 
     public DrawBoard(ClientOutput output) {
         this.output = output;
@@ -73,13 +73,13 @@ public class DrawBoard {
         for (int row = 0; row < 10; row++) {
             for (int col = 0; col < 10; col++) {
                 if ((row == 0 || row == 9) && (col == 0 || col == 9)) {
-                    builder.append(makeTile(border, labels, ""));
+                    builder.append(makeTile(border, labels, " "));
                 }
                 else if (row == 0 || row == 9) {
-                    builder.append(makeTile(border, labels, cols.get(col)));
+                    builder.append(makeTile(border, labels, cols.get(col - 1)));
                 }
                 else if (col == 0 || col == 9) {
-                    builder.append(makeTile(border, labels, rows.get(row)));
+                    builder.append(makeTile(border, labels, rows.get(row - 1)));
                 }
                 else {
                     ChessPosition pos = new ChessPosition(row, col);
@@ -105,10 +105,10 @@ public class DrawBoard {
                         piece = blackPieces.get(board.getPiece(pos).getPieceType());
                     }
                     else {
-                        builder.append(makeTile(tileColor.get(col), labels, ""));
+                        builder.append(makeTile(tileColor.get(col - 1), labels, " "));
                         continue;
                     }
-                    builder.append(makeTile(tileColor.get(col), pieceColor, piece));
+                    builder.append(makeTile(tileColor.get(col - 1), pieceColor, piece));
                 }
             }
             builder.append("\n");

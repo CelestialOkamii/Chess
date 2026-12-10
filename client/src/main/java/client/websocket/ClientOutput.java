@@ -67,18 +67,27 @@ public class ClientOutput {
         String operation = "\u001B[38;2;36;100;65m";
         String description = "\u001B[3;38;2;105;105;105m";
         String reset = "\u001B[0m";
-        System.out.println(heading + "AVAILABLE operationS" + reset);
+        System.out.println(heading + "AVAILABLE OPERATIONS" + reset);
         System.out.println(operation + "-help" + description + "    - Display available operations" + reset);
         System.out.println(operation + "-logout" + description + "    - Log out of your account" + reset);
         System.out.println(operation + "-gamelist" + description + "    - Display all available games" + reset);
-        System.out.println(operation + "-makegame <GAME NAME>" + description + "    - Create a new game" + reset);
+        System.out.println(operation + "-makegame <GAME NAME> <PLAYER COLOR>" + description + "    - Create a new game" + reset);
         System.out.println(operation + "-joingame <GAME NUMBER> <PLAYER COLOR>" + description + "    - Join an existing game as White or Black" + reset);
         System.out.println(operation + "-observegame <GAME NUMBER>" + description + "    - Watch an existing game without playing" + reset);
     }
 
 
-    public void giveError(String message) {
-        System.out.println("\u001B[1;31m" + "ERROR: " + "\u001B[0;31m" + message + "\u001B");
+    public void giveError(String replStage, String message) {
+        if (replStage.equals("pre")) {
+            givePreHelp();
+        }
+        else if (replStage.equals("post")) {
+            givePostHelp();
+        }
+//        else {
+//            giveGameHelp();
+//        }
+        System.out.println("\u001B[0;31m" + message);
     }
 
 

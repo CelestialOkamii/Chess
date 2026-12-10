@@ -40,7 +40,7 @@ public class AuthDataAccess implements AuthAccess{
             statement.setString(1, authToken);
             ResultSet rs = statement.executeQuery();
             if (rs.next()) {
-                throw new InputException("403", "Error: Already taken");
+                throw new InputException("403", "Error: You are currently already logged in.");
             }
             else {
                 String addStatement = "INSERT INTO auth_data (auth_token, username) VALUES (?, ?)";
@@ -63,7 +63,7 @@ public class AuthDataAccess implements AuthAccess{
             statement.setString(1, authToken);
             ResultSet rs = statement.executeQuery();
             if (!rs.next()) {
-                throw new InputException("401", "Error: Unauthorized");
+                throw new InputException("401", "Error: You are not logged in, please login to make this command.");
             }
             else {
                 authData = rs.getString("username");
@@ -81,7 +81,7 @@ public class AuthDataAccess implements AuthAccess{
             statement.setString(1, authToken);
             ResultSet rs = statement.executeQuery();
             if (!rs.next()) {
-                throw new InputException("401", "Error: Unauthorized");
+                throw new InputException("401", "Error: You are not logged in, please login to make this command.");
             }
             PreparedStatement stmt = conn.prepareStatement("DELETE FROM auth_data WHERE auth_token = ?");
             stmt.setString(1, authToken);

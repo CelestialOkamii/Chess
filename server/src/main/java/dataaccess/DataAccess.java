@@ -127,9 +127,9 @@ public class DataAccess implements UserAccess, GameAccess, AuthAccess{
 
 
     @Override
-    public boolean joinGame(String username, String color, String gameName) {
+    public boolean joinGame(String username, String color, Object gameInfo) {
         for (Map<String, Object> game : gameData) {
-            if ((game.get("gameName")).equals(gameName)) {
+            if ((game.get(String.valueOf(gameInfo))).equals(gameInfo)) {
                 game.put(color, username);
                 return true;
             }
@@ -139,9 +139,9 @@ public class DataAccess implements UserAccess, GameAccess, AuthAccess{
 
 
     @Override
-    public Map<String, Object> getGame(String gameName) throws InputException {
+    public Map<String, Object> getGame(Object gameInfo) throws InputException {
         for (Map<String, Object> game : gameData) {
-            if ((game.get("gameName")).equals(gameName)) {
+            if ((game.get(String.valueOf(gameInfo))).equals(gameInfo)) {
                 return game;
             }
         }

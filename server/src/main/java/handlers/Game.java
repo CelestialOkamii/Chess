@@ -40,7 +40,8 @@ public class Game {
             return newCtx;
         }
         if (!request.containsKey("gameName")) {
-            result = inAndOut.makeErrorMessage("400", "Error: Did not provide game name");
+            result = inAndOut.makeErrorMessage("400", "Error: Please provide the name of the game you " +
+                    "wish to make.");
         }
         else {
             result = gameService.addGame(gameData, request.get("gameName"));
@@ -89,13 +90,25 @@ public class Game {
         if (newCtx.statusCode() != 200) {
             return newCtx;
         }
-        if (!request.containsKey("playerColor") || !request.containsKey("gameID")) {
-            result = inAndOut.makeErrorMessage("400", "Error: Bad request");
+        if (!request.containsKey("playerColor") || !(!request.containsKey("gameName") || !request.containsKey("gameID"))) {
+            result = inAndOut.makeErrorMessage("400", "Error: You have not provided all of the " +
+                    "necessary information, please provide the necessary information in the format shown above.");
         }
         else {
             try {
+                Object gameInfo = null;
+                if (request.get("gameName") != null) {
+                    gameInfo = request.get("gameName");
+                }
+                else if (request.get("gameID") != null) {
+                    gameInfo = request.get("gameID");
+                }
+                else {
+                    throw new InputException("400", "Error: The game information provided is" +
+                            "not usable. Please try another name.");
+                }
                 result = gameService.joinGame(gameData, authData, ctx.header("authorization"),
-                        request.get("playerColor"), request.get("gameName"));
+                        request.get("playerColor"), gameInfo);
             } catch (InputException error) {
                 result = inAndOut.makeErrorMessage(error.getErrorCode(), error.getMessage());
             }

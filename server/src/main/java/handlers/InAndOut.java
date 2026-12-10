@@ -36,7 +36,7 @@ public class InAndOut {
     public Context responseToHTTP(Map<String, String> response, Context ctx) {
         if(response.containsKey("error")) {
             int errorCode = Integer.parseInt(response.get("error"));
-            String json = gson.toJson(Map.of("message", response.get("message")));
+            String json = gson.toJson(response.get("message"));
             ctx.status(errorCode).result(json);
         }
         else {
@@ -52,9 +52,8 @@ public class InAndOut {
 
 
     public Context getToHTTP(List<Map<String, Object>> result, Context ctx) {
-        Map<String, List<Map<String, Object>>> games = new HashMap<>(Map.of("games", result));
         ctx.status(200);
-        String json = gson.toJson(games);
+        String json = gson.toJson(result);
         ctx.result(json);
         return ctx;
     }
@@ -63,7 +62,8 @@ public class InAndOut {
     public Context authenticate(String authToken, Context ctx) {
         try {
             if(authToken == null) {
-                responseToHTTP(makeErrorMessage("401", "Error: Unauthorized"), ctx);
+                responseToHTTP(makeErrorMessage("401", "Error: You are not logged in, please either login " +
+                        "or register an account to make commands."), ctx);
             }
             authData.getUsername(authToken);
         } catch (InputException e) {

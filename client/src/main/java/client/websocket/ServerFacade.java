@@ -9,6 +9,7 @@ import java.util.List;
 import java.util.Map;
 
 public class ServerFacade {
+    //make it so that auth is in header
 
     private final HttpClient client;
     private final String serverUrl;
