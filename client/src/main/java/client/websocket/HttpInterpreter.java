@@ -77,9 +77,9 @@ public class HttpInterpreter {
     }
 
 
-    public String doDelete(String type, String endpoint, String authToken) throws FriendlyException {
+    public void doDelete(String type, String endpoint, String authToken) throws FriendlyException {
         HttpRequest request = buildUrl(type, endpoint, null, authToken);
-        return sendRequest(request).body();
+        sendRequest(request).body();
     }
 
 

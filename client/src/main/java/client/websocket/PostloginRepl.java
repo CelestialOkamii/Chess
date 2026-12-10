@@ -24,7 +24,6 @@ public class PostloginRepl {
             String line = scanner.nextLine();
             eval(line);
         }
-        output.closing();
     }
 
     public void eval(String input) {
@@ -60,7 +59,6 @@ public class PostloginRepl {
         }
         else if (command.equals("-logout")) {
             // -l
-            facade.logout(authToken);
             result.put("isSuccessful", String.valueOf(logout()));
         }
         else if (command.equals("-gamelist")) {
@@ -71,7 +69,7 @@ public class PostloginRepl {
                 result.put("games", possResult);
             }
             else {
-                result.put("isEmpty", "There are currently no games to display.");
+                result.put("isEmpty", "There are currently no games to display.\n");
             }
         }
         else if (command.equals("-makegame")) {
@@ -169,7 +167,7 @@ public class PostloginRepl {
     private Map<String, Object> addGame(String gameName, String color) {
         Map<String, Object> result = new HashMap<>(Map.of("isSuccessful", "false"));
         try {
-            result = facade.addGame(authToken, gameName);
+            result = facade.addGame(authToken, gameName, color);
             facade.joinGame(authToken, gameName, color);
             result.put("isSuccessful", "true");
         }
