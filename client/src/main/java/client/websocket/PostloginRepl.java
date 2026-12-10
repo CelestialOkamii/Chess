@@ -75,9 +75,9 @@ public class PostloginRepl {
         else if (command.equals("-makegame")) {
             // -mg gameName color
             if (params.length == 2 && (params[1].equals("white") || params[1].equals("black"))) {
-                if (startsWithInt(params[0])) {
-                    output.giveError("post", "Error: Game names cannot start with numbers. Please choose" +
-                            "another name.");
+                if (startsWithInt(params[0]) || !params[0].matches("[a-zA-Z0-9]*")) {
+                    output.giveError("post", "Error: Game names cannot start with numbers or contain special " +
+                            "characters. Please choose another name.");
                 }
                 else {
                     Map<String, Object> gameID = addGame(params[0], params[1]);
@@ -93,9 +93,13 @@ public class PostloginRepl {
             }
         }
         else if (command.equals("-joingame")) {
-            // -jg gameID color
+            // -jg gameName color
             if (params.length == 2 ) {
                 if (params[1].equals("white") || params[1].equals("black")) {
+                    if (startsWithInt(params[0]) || !params[0].matches("[a-zA-Z0-9]*")) {
+                        output.giveError("post", "Error: Game names cannot start with numbers or contain special " +
+                                "characters, please provide a different game to join.");
+                    }
                     int gameID = Integer.parseInt((String) getGame(params[0]).get("gameID"));
                     result.put("gameID", gameID);
                     joinGame(params[0], params[1]);

@@ -106,12 +106,12 @@ public class ServerFacade {
 
     public void joinGame(String authToken, String gameName, String color)
             throws FriendlyException {
-        String body = """
-        {
-            "gameName": %s,
-            "playerColor": %s
-        }
-        """.formatted(gameName, color);
+        String body = gson.toJson(
+                Map.of(
+                        "gameName", gameName,
+                        "playerColor", color
+                )
+        );
         interpreter.doPut("/PUT", "/game", body, authToken);
     }
 }
