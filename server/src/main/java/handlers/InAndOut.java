@@ -25,10 +25,8 @@ public class InAndOut {
 
     public Map<String, String> getRequestToJava(Context ctx) {
         Map<String, String> request = new HashMap<>();
-        String gameID = ctx.pathParam("gameID");
-        request.put("gameID", gameID);
-        request.put("playerColor", ctx.queryParam("playerColor"));
-
+        String gameName = ctx.pathParam("gameName");
+        request.put("gameName", gameName);
         return request;
     }
 
@@ -51,10 +49,16 @@ public class InAndOut {
     }
 
 
-    public Context getToHTTP(List<Map<String, Object>> result, Context ctx) {
+    public Context getToHTTP(List<Map<String, Object>> result, boolean isList, Context ctx) {
         ctx.status(200);
-        String json = gson.toJson(result);
-        ctx.result(json);
+        if(!isList) {
+            String json = gson.toJson(result.getFirst());
+            ctx.result(json);
+        }
+        else {
+            String json = gson.toJson(result);
+            ctx.result(json);
+        }
         return ctx;
     }
 

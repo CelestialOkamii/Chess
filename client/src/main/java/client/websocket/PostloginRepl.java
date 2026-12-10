@@ -75,11 +75,17 @@ public class PostloginRepl {
         else if (command.equals("-makegame")) {
             // -mg gameName color
             if (params.length == 2 && (params[1].equals("white") || params[1].equals("black"))) {
-                Map<String, Object> gameID = addGame(params[0], params[1]);
-                result.put("gameID", gameID.get("gameID"));
-                result.put("playerColor", params[1]);
-                result.put("isSuccessful", "true");
-                new DrawBoard(output).drawBoard(params[1], new ChessGame().getBoard());
+                if (startsWithInt(params[0])) {
+                    output.giveError("post", "Error: Game names cannot start with numbers. Please choose" +
+                            "another name.");
+                }
+                else {
+                    Map<String, Object> gameID = addGame(params[0], params[1]);
+                    result.put("gameID", gameID.get("gameID"));
+                    result.put("playerColor", params[1]);
+                    result.put("isSuccessful", "true");
+                    new DrawBoard().drawBoard(params[1], new ChessGame().getBoard());
+                }
             }
             else {
                 output.giveError("post", "Error: You have either entered more items than your username, password, and email " +
@@ -92,9 +98,10 @@ public class PostloginRepl {
                 if (params[1].equals("white") || params[1].equals("black")) {
                     int gameID = Integer.parseInt((String) getGame(params[0]).get("gameID"));
                     result.put("gameID", gameID);
-                    result.put("isSuccessful", String.valueOf(joinGame(params[0], params[1])));
+                    joinGame(params[0], params[1]);
+                    result.put("isSuccessful", "true");
                     result.put("playerColor", params[1]);
-                    new DrawBoard(output).drawBoard(params[1], new ChessGame().getBoard());
+                    new DrawBoard().drawBoard(params[1], new ChessGame().getBoard());
                 }
                 else {
                     output.giveError("post", "Error: You have not provided a valid color please try again.");
@@ -112,7 +119,7 @@ public class PostloginRepl {
                 result.put("isSuccessful", "true");
                 result.put("playerColor", "white");
                 result.put("observing", true);
-                new DrawBoard(output).drawBoard("white", new ChessGame().getBoard());
+                new DrawBoard().drawBoard("white", new ChessGame().getBoard());
             }
         }
         else {
@@ -125,6 +132,17 @@ public class PostloginRepl {
             }
         }
         return result;
+    }
+
+
+    private boolean startsWithInt(String gameName) {
+        try {
+            Integer.parseInt(String.valueOf(gameName.charAt(0)));
+            return true;
+        }
+        catch (Exception ex) {
+            return false;
+        }
     }
 
 
@@ -181,8 +199,7 @@ public class PostloginRepl {
     private Map<String, Object> joinGame(String gameName, String color) {
         Map<String, Object> result = new HashMap<>(Map.of("isSuccessful", "false"));
         try {
-
-            result = facade.joinGame(authToken, gameName, color);
+            facade.joinGame(authToken, gameName, color);
             result.put("isSuccessful", "true");
         }
         catch (FriendlyException ex) {

@@ -78,12 +78,6 @@ public class PreloginRepl {
                             "Please enter the command as it is shown above to confirm that you wish to quit.");
                     return result;
                 }
-                else if (authToken == null) {
-                    output.giveError("pre", "Error: You have not logged in. Please register or login if you have " +
-                            "already made an account.");
-                    return result;
-                }
-                facade.logout(authToken);
             }
             else {
                 output.giveError("pre", "Error: You have given an unknown command. Please give a command from " +

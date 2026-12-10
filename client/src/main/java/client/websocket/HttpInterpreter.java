@@ -46,7 +46,7 @@ public class HttpInterpreter {
 
 
     private HttpRequest makeSpecialGet(Map<String, String> gameDetails, String authToken) {
-        String url = serverUrl + "/game?gameName=" + gameDetails.get("gameName");
+        String url = serverUrl + "/game/" + gameDetails.get("gameName");
         return HttpRequest.newBuilder().uri(URI.create(url)).header("Authorization", authToken).GET().build();
     }
 

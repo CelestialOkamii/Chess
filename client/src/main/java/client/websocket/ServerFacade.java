@@ -30,6 +30,11 @@ public class ServerFacade {
     }
 
 
+    public void clearDB() throws FriendlyException {
+        interpreter.doDelete("/DELETE", "/db", "");
+    }
+
+
     public Map<String, String> register(String username, String password, String email)
             throws FriendlyException {
         String body = gson.toJson(
@@ -99,7 +104,7 @@ public class ServerFacade {
     //make update games endpoint contain gameid
 
 
-    public Map<String, Object> joinGame(String authToken, String gameName, String color)
+    public void joinGame(String authToken, String gameName, String color)
             throws FriendlyException {
         String body = """
         {
@@ -107,8 +112,6 @@ public class ServerFacade {
             "playerColor": %s
         }
         """.formatted(gameName, color);
-        String response = interpreter.doPut("/PUT", "/game", body, authToken);
-        Type gameMap = new TypeToken<Map<String, Object>>() {}.getType();
-        return gson.fromJson(response, gameMap);
+        interpreter.doPut("/PUT", "/game", body, authToken);
     }
 }
