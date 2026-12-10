@@ -59,9 +59,9 @@ public class Game {
         if (!request.containsKey("playerColor") || !request.containsKey("gameID")) {
             result = inAndOut.makeErrorMessage("400", "Error: Did not provide game id");
         }
-        else {
-            result = gameService.updateGame(gameData, request.get("playerColor"), request.get("move"), Integer.parseInt(request.get("gameID")), request.get("promotionPiece"));
-        }
+//        else {
+//            result = gameService.updateGame(gameData, request.get("playerColor"), request.get("move"), Integer.parseInt(request.get("gameID")), request.get("promotionPiece"));
+//        }
         return inAndOut.responseToHTTP(result, ctx);
     }
 
@@ -75,8 +75,7 @@ public class Game {
             return newCtx;
         }
         else {
-            result = gameService.getGame(gameData, authData, ctx.header("authorization"),
-                    request.get("playerColor"), Integer.parseInt(request.get("gameID")));
+            result = gameService.getGame(gameData, request.get("gameName"));
             finalResult.add(result);
         }
         return inAndOut.getToHTTP(finalResult, ctx);
@@ -96,7 +95,7 @@ public class Game {
         else {
             try {
                 result = gameService.joinGame(gameData, authData, ctx.header("authorization"),
-                        request.get("playerColor"), Integer.parseInt(request.get("gameID")));
+                        request.get("playerColor"), request.get("gameName"));
             } catch (InputException error) {
                 result = inAndOut.makeErrorMessage(error.getErrorCode(), error.getMessage());
             }

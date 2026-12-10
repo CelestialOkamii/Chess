@@ -20,11 +20,7 @@ public class PostloginRepl {
     public void run(Scanner scanner) {
         while (isRunning) {
             String line = scanner.nextLine();
-            try {
-                eval(line);
-            } catch (FriendlyException ex) {
-                output.giveError(ex);
-            }
+            eval(line);
         }
         output.closing();
     }
@@ -36,14 +32,14 @@ public class PostloginRepl {
             String[] params = Arrays.copyOfRange(tokens, 1, tokens.length);
             Map<String, Object> operationInfo = chooseRoute(command, params);
             if (operationInfo.get("isSuccessful").equals("true")) {
-                if (command.equals("-lo") || command.equals("-logout")) {
+                if (command.equals("-logout")) {
                     isRunning = false;
                 }
-                else if (!command.equals("-gl") && !command.equals("-gamelist")) {
-                    new GameRepl(facade, output, authToken, operationInfo).run(new Scanner(System.in), command);
+                else if (!command.equals("-gamelist")) {
+                    new GameRepl();//(facade, output, authToken, operationInfo).run(new Scanner(System.in), command);
                 }
                 else {
-                    output.giveGameList(operationInfo.get("games"));
+                    output.giveGameList((List<Map<String, Object>>) operationInfo.get("games"));
                 }
             }
         } catch (FriendlyException ex) {
@@ -62,13 +58,13 @@ public class PostloginRepl {
             //  -gl
             List<Map<String, Object>> possResult = getGameList();
             if (!possResult.isEmpty()) {
-                result.put("isSuccessful", String.valueOf(logout()));
+                result.put("isSuccessful", "true");
                 result.put("games", possResult);
             }
         }
         else if (command.equals("-makegame")) {
-            // -mg gameID color
-            if (params.length == 2 && params[1].equals("white") || params[1].equals("black")) {
+            // -mg gameName color
+            if (params.length == 2 && (params[1].equals("white") || params[1].equals("black"))) {
                 Map<String, Object> gameID = addGame(params[0], params[1]);
                 result.put("gameID", gameID.get("gameID"));
                 result.put("playerColor", params[1]);
@@ -76,38 +72,32 @@ public class PostloginRepl {
                 new DrawBoard(output).drawBoard(params[1], new ChessGame().getBoard());
             }
             else {
-                output.givePostHelp();
-                output.incorrectParams("You have either entered more items than your username, password, and email " +
+                output.giveError("You have either entered more items than your username, password, and email " +
                         "or less. Please follow the format provided in the help menu provided above.");
             }
         }
         else if (command.equals("-joingame")) {
             // -jg gameID color
             if (params.length == 2 ) {
-                if (canBeInt(params[0]) && params[1].equals("white") || params[1].equals("black")) {
-                    int gameID = Integer.getInteger(params[0]);
-                    result.put("isSuccessful", String.valueOf(joinGame(gameID, params[1])));
+                if (params[1].equals("white") || params[1].equals("black")) {
+                    int gameID = Integer.getInteger((String) getGame(params[0]).get("gameID"));
+                    result.put("gameID", gameID);
+                    result.put("isSuccessful", String.valueOf(joinGame(params[0], params[1])));
                     result.put("playerColor", params[1]);
                     new DrawBoard(output).drawBoard(params[1], new ChessGame().getBoard());
                 }
-                else if (!canBeInt(params[0])) {
-                    output.givePostHelp();
-                    output.incorrectParams("You have not provided a valid game id please try again.");
-                }
                 else {
-                    output.givePostHelp();
-                    output.incorrectParams("You have not provided a valid color please try again.");
+                    output.giveError("You have not provided a valid color please try again.");
                 }
             }
             else {
-                output.givePostHelp();
-                output.incorrectParams("You have either entered more items than your username, password, and email " +
+                output.giveError("You have either entered more items than your username, password, and email " +
                         "or less. Please follow the format provided in the help menu provided above.");
             }
         }
         else if (command.equals("-observegame")) {
             // -og gameID
-            if (params.length == 1 && canBeInt(params[0])) {
+            if (params.length == 1) {
                 result.put("gameID", params[0]);
                 result.put("isSuccessful", "true");
                 result.put("playerColor", "white");
@@ -116,22 +106,13 @@ public class PostloginRepl {
             }
         }
         else {
-            output.givePostHelp();
-            output.incorrectParams("You have either entered more items than your username, password " +
+            output.giveError("You have either entered more items than your username, password " +
                     "or less. Please follow the format provided in the help menu provided above.");
         }
+        if (result.get("isSuccessful").equals("true")) {
+            output.successfulOperation(command);
+        }
         return result;
-    }
-
-
-    private boolean canBeInt(String gameID) {
-        try {
-            int id = Integer.getInteger(gameID);
-            return true;
-        }
-        catch (Exception ex) {
-            return false;
-        }
     }
 
 
@@ -140,7 +121,7 @@ public class PostloginRepl {
             facade.logout(authToken);
         }
         catch (FriendlyException ex) {
-            output.giveError(ex);
+            output.giveError(ex.getMessage());
             return false;
         }
         return true;
@@ -153,7 +134,19 @@ public class PostloginRepl {
             result = facade.listGames(authToken);
         }
         catch (FriendlyException ex) {
-            output.giveError(ex);
+            output.giveError(ex.getMessage());
+        }
+        return result;
+    }
+
+
+    private Map<String, Object> getGame(String gameName) {
+        Map<String, Object> result = new HashMap<>();
+        try {
+            result = facade.getGame(authToken, gameName);
+        }
+        catch (FriendlyException ex) {
+            output.giveError(ex.getMessage());
         }
         return result;
     }
@@ -163,24 +156,25 @@ public class PostloginRepl {
         Map<String, Object> result = new HashMap<>(Map.of("isSuccessful", "false"));
         try {
             result = facade.addGame(authToken, gameName);
-            facade.joinGame(authToken, Integer.getInteger((String) result.get("gameID")), color);
+            facade.joinGame(authToken, gameName, color);
             result.put("isSuccessful", "true");
         }
         catch (FriendlyException ex) {
-            output.giveError(ex);
+            output.giveError(ex.getMessage());
         }
         return result;
     }
 
 
-    private Map<String, Object> joinGame(int gameID, String color) {
+    private Map<String, Object> joinGame(String gameName, String color) {
         Map<String, Object> result = new HashMap<>(Map.of("isSuccessful", "false"));
         try {
-            result = facade.joinGame(authToken, gameID, color);
+
+            result = facade.joinGame(authToken, gameName, color);
             result.put("isSuccessful", "true");
         }
         catch (FriendlyException ex) {
-            output.giveError(ex);
+            output.giveError(ex.getMessage());
         }
         return result;
     }

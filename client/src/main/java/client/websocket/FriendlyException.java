@@ -12,7 +12,7 @@ public class FriendlyException extends Throwable{
     }
 
     public FriendlyException(Exception ex) {
-        super(ex.getMessage(), ex);
+        super(ex.getMessage());
         this.statusCode = 500;
         this.body = ex.getMessage();
     }

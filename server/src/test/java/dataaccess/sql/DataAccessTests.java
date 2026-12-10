@@ -27,6 +27,7 @@ public class DataAccessTests {
     static GameService game = new GameService();
     static String authToken;
     static int gameId;
+    static String gameName = "ConnectFour";
     static String username = "PoorHaymitch";
 
 
@@ -78,7 +79,7 @@ public class DataAccessTests {
         catch (InputException ex) {
             ArrayList<String> result = new ArrayList<>(Arrays.asList(ex.getErrorCode(), ex.getMessage()));
             System.out.println(result);
-        };
+        }
     }
 
 
@@ -88,31 +89,31 @@ public class DataAccessTests {
         ArrayList<String> expected = new ArrayList<>(Arrays.asList("401", "Error: Unauthorized"));
         try {
             authData.removeAuthToken(authToken);
-            String username = authData.getUsername(authToken);
+            authData.getUsername(authToken);
         }
         catch (InputException ex) {
             ArrayList<String> result = new ArrayList<>(Arrays.asList(ex.getErrorCode(), ex.getMessage()));
             assertEquals(expected, result, "Result did not match expected output");
-        };
+        }
     }
 
 
     // checks that all games made are present in database after insertion
     @Test
     void allGamesPresent() {
-        ArrayList<Integer> gameIds = new ArrayList<>();
+        ArrayList<String> gameNames = new ArrayList<>();
         try {
-            int gameId2 = Integer.parseInt(game.addGame(gameData, "Sorry").get("gameID"));
-            int gameId3 = Integer.parseInt(game.addGame(gameData, "Monopoly").get("gameID"));
-            int gameId4 = Integer.parseInt(game.addGame(gameData, "CardsAgainstHumanity").get("gameID"));
-            gameIds.add(gameId);
-            gameIds.add(gameId2);
-            gameIds.add(gameId3);
-            gameIds.add(gameId4);
+            String gameName2 = game.addGame(gameData, "Sorry").get("gameName");
+            String gameName3 = game.addGame(gameData, "Monopoly").get("gameName");
+            String gameName4 = game.addGame(gameData, "CardsAgainstHumanity").get("gameName");
+            gameNames.add(gameName);
+            gameNames.add(gameName2);
+            gameNames.add(gameName3);
+            gameNames.add(gameName4);
             List<Map<String, Object>> gameList = gameData.getGameList();
             List<Map<String, Object>> expected = new ArrayList<>();
-            for (int id :gameIds) {
-                expected.add(gameData.getGame(id));
+            for (String name : gameNames) {
+                expected.add(gameData.getGame(name));
             }
             assertEquals(expected, gameList, "Result did not match expected output");
         }
@@ -127,7 +128,7 @@ public class DataAccessTests {
     @Test
     void canJoinGame() {
         try {
-            boolean result = gameData.joinGame("BBYGurl", "whiteUsername", 1);
+            boolean result = gameData.joinGame("BBYGurl", "whiteUsername", gameName);
             assertTrue(result, "Result did not match expected output");
         }
         catch (InputException ex) {
@@ -147,7 +148,7 @@ public class DataAccessTests {
         expected.put("gameName", "ConnectFour");
         expected.put("game", new ChessGame());
         try {
-            Map<String, Object> game = gameData.getGame(gameId);
+            Map<String, Object> game = gameData.getGame(gameName);
             assertEquals(expected, game, "Result did not match expected output");
         }
         catch (InputException ex) {

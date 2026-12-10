@@ -8,45 +8,72 @@ public class ClientOutput {
     public ClientOutput() {}
 
     public void opening() {
-
+        String title = "\u001B[1;38;2;36;100;65m";
+        String greeting = "\u001B[38;2;36;100;65m";
+        String reset = "\u001B[0m";
+        System.out.println(title + "Welcome to Blunder Brothers Chess Server!" + reset);
+        System.out.println(greeting + "The chess site where celebrating your pain is our pleasure!" + reset);
+        givePreHelp();
     }
 
 
     public void closing() {
-
+        String darkGrey = "\u001B[3;38;2;105;105;105m";
+        String reset = "\u001B[0m";
+        successfulOperation("-quit");
+        System.out.println(darkGrey + "Thanks for Playing!" + reset);
     }
 
 
-    public String successfulOperation(String operation) {
-
+    public void successfulOperation(String operation) {
+        String lightGrey = "\u001B[38;2;190;190;190m";
+        String reset = "\u001B[0m";
+        if (operation.equals("-login")) {
+            System.out.println(lightGrey + "Successfully logged in." + reset);
+        } else if (operation.equals("-register")) {
+            System.out.println(lightGrey + "Successfully registered." + reset);
+        } else if (operation.equals("-logout")) {
+            System.out.println(lightGrey + "Successfully logged out." + reset);
+        } else if (operation.equals("-makegame")) {
+            System.out.println(lightGrey + "Successfully created game." + reset);
+        } else if (operation.equals("-joingame")) {
+            System.out.println(lightGrey + "Successfully joined game." + reset);
+        } else if (operation.equals("-observegame")) {
+            System.out.println(lightGrey + "Successfully joined game as an observer." + reset);
+        } else if (operation.equals("-gamelist")) {
+            System.out.println(lightGrey + "Successfully retrieved game list." + reset);
+        }
+        else if (operation.equals("-quit")) {
+            System.out.println(lightGrey + "Successfully exited program" + reset);
+        }
     }
 
 
     public void givePreHelp() {
         String heading = "\u001B[1;38;2;80;220;120m";
-        String command = "\u001B[38;2;36;100;65m";
+        String operation = "\u001B[38;2;36;100;65m";
         String description = "\u001B[3;38;2;105;105;105m";
         String reset = "\u001B[0m";
-        System.out.println(heading + "AVAILABLE COMMANDS" + reset);
-        System.out.println(command + "help" + description + "    - Display available commands" + reset);
-        System.out.println(command + "login <USERNAME> <PASSWORD>" + description + "    - Log into your account" + reset);
-        System.out.println(command + "register <USERNAME> <PASSWORD> <EMAIL>" + description + "    - Create a new account" + reset);
-        System.out.println(command + "quit" + description + "    - Exit the application" + reset);
+        System.out.println(heading + "AVAILABLE operationS" + reset);
+        System.out.println(operation + "-help" + description + "    - Display available operations" + reset);
+        System.out.println(operation + "-login <USERNAME> <PASSWORD>" + description + "    - Log into your account" + reset);
+        System.out.println(operation + "-register <USERNAME> <PASSWORD> <EMAIL>" + description + "    - Create a new account" + reset);
+        System.out.println(operation + "-quit" + description + "    - Exit the application" + reset);
     }
 
 
     public void givePostHelp() {
         String heading = "\u001B[1;38;2;80;220;120m";
-        String command = "\u001B[38;2;36;100;65m";
+        String operation = "\u001B[38;2;36;100;65m";
         String description = "\u001B[3;38;2;105;105;105m";
         String reset = "\u001B[0m";
-        System.out.println(heading + "AVAILABLE COMMANDS" + reset);
-        System.out.println(command + "help" + description + "    - Display available commands" + reset);
-        System.out.println(command + "logout" + description + "    - Log out of your account" + reset);
-        System.out.println(command + "gamelist" + description + "    - Display all available games" + reset);
-        System.out.println(command + "makegame <GAME NAME>" + description + "    - Create a new game" + reset);
-        System.out.println(command + "joingame <GAME NUMBER> <PLAYER COLOR>" + description + "    - Join an existing game as White or Black" + reset);
-        System.out.println(command + "observegame <GAME NUMBER>" + description + "    - Watch an existing game without playing" + reset);
+        System.out.println(heading + "AVAILABLE operationS" + reset);
+        System.out.println(operation + "-help" + description + "    - Display available operations" + reset);
+        System.out.println(operation + "-logout" + description + "    - Log out of your account" + reset);
+        System.out.println(operation + "-gamelist" + description + "    - Display all available games" + reset);
+        System.out.println(operation + "-makegame <GAME NAME>" + description + "    - Create a new game" + reset);
+        System.out.println(operation + "-joingame <GAME NUMBER> <PLAYER COLOR>" + description + "    - Join an existing game as White or Black" + reset);
+        System.out.println(operation + "-observegame <GAME NUMBER>" + description + "    - Watch an existing game without playing" + reset);
     }
 
 
@@ -56,6 +83,19 @@ public class ClientOutput {
 
 
     public void giveGameList(List<Map<String, Object>> games) {
-
+        String title = "\u001B[1;38;2;36;100;65m";
+        String gameName = "\u001B[3;38;2;65;105;180m";
+        String player = "\u001B[38;2;105;105;105m";
+        String reset = "\u001B[0m";
+        System.out.println(title + "GAME LIST" + reset);
+        for (Map<String, Object> game : games) {
+            String name = (String) game.get("gameName");
+            String white = (String) game.get("whiteUsername");
+            String black = (String) game.get("blackUsername");
+            System.out.println(gameName + name + reset);
+            System.out.println(player + "White: " + (white == null ? "Available" : white) + reset);
+            System.out.println(player + "Black: " + (black == null ? "Available" : black) + reset);
+            System.out.println();
+        }
     }
 }

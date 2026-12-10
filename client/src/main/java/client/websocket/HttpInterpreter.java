@@ -5,7 +5,6 @@ import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.util.Map;
-import java.util.Objects;
 
 public class HttpInterpreter {
 
@@ -47,7 +46,7 @@ public class HttpInterpreter {
 
 
     private HttpRequest makeSpecialGet(Map<String, String> gameDetails, String authToken) {
-        String url = serverUrl + "/game?gameID=" + gameDetails.get("gameID") + "&playerColor=" + gameDetails.get("playerColor");
+        String url = serverUrl + "/game?gameName=" + gameDetails.get("gameName");
         return HttpRequest.newBuilder().uri(URI.create(url)).header("Authorization", authToken).GET().build();
     }
 
@@ -94,7 +93,7 @@ public class HttpInterpreter {
             }
         }
         catch (Exception ex) {
-            throw new FriendlyException(ex);
+            throw new FriendlyException(500, "Something went wrong while trying to execute your command. Please try again.");
         }
         return response;
     }

@@ -35,7 +35,7 @@ public class ServerFacade {
         {
             "username": %s,
             "password": %s,
-            "email": %s"
+            "email": %s
         }
         """.formatted(username, password, email);
         String response = interpreter.doPost("/POST", "/user", body, "");
@@ -49,7 +49,7 @@ public class ServerFacade {
         String body = """
         {
             "username": %s,
-            "password": %s,
+            "password": %s
         }
         """.formatted(username, password);
         String response = interpreter.doPost("/POST", "/session", body, "");
@@ -84,19 +84,18 @@ public class ServerFacade {
         }
         """.formatted(authToken, gameName);
         String response = interpreter.doPost("/POST", "/game", body, authToken);
-        Type gameMap = new TypeToken<Map<String, String>>() {}.getType();
+        Type gameMap = new TypeToken<Map<String, Object>>() {}.getType();
         return gson.fromJson(response, gameMap);
     }
 
 
-    public Map<String, String> getGame(String authToken, String color, String gameID)
+    public Map<String, Object> getGame(String authToken, String gameName)
             throws FriendlyException {
         Map<String, String> gameDetails = new HashMap<>(Map.of(
-                "playerColor", color,
-                "gameID", gameID
+                "gameName", gameName
                 ));
-        String response = interpreter.doGet("/GET", "/game?gameID=", gameDetails, authToken);
-        Type gameMap = new TypeToken<Map<String, String>>() {}.getType();
+        String response = interpreter.doGet("/GET", "/game?gameName=", gameDetails, authToken);
+        Type gameMap = new TypeToken<Map<String, Object>>() {}.getType();
         return gson.fromJson(response, gameMap);
     }
 
@@ -104,17 +103,16 @@ public class ServerFacade {
     //make update games endpoint contain gameid
 
 
-    public Map<String, Object> joinGame(String authToken, int gameID, String color)
+    public Map<String, Object> joinGame(String authToken, String gameName, String color)
             throws FriendlyException {
         String body = """
         {
-            "authorization": %s,
-            "gameID": %s,
+            "gameName": %s,
             "playerColor": %s
         }
-        """.formatted(authToken, gameID, color);
-        String response = interpreter.doPost("/PUT", "/game", body, "");
-        Type gameMap = new TypeToken<Map<String, String>>() {}.getType();
+        """.formatted(gameName, color);
+        String response = interpreter.doPut("/PUT", "/game", body, authToken);
+        Type gameMap = new TypeToken<Map<String, Object>>() {}.getType();
         return gson.fromJson(response, gameMap);
     }
 }

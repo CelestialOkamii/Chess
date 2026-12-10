@@ -83,6 +83,7 @@ public class DrawBoard {
                 }
                 else {
                     ChessPosition pos = new ChessPosition(row, col);
+                    boolean hasPiece = true;
                     ArrayList<String> tileColor;
                     String pieceColor;
                     String piece;
@@ -92,13 +93,20 @@ public class DrawBoard {
                     else {
                         tileColor = tiles2;
                     }
-                    if (board.getPiece(pos).getTeamColor() == ChessGame.TeamColor.WHITE) {
+                    if (board.getPiece(pos) == null) {
+                        hasPiece = false;
+                    }
+                    if (hasPiece && board.getPiece(pos).getTeamColor() == ChessGame.TeamColor.WHITE) {
                         pieceColor = whitePiece;
                         piece = whitePieces.get(board.getPiece(pos).getPieceType());
                     }
-                    else {
+                    else if (hasPiece) {
                         pieceColor = blackPiece;
                         piece = blackPieces.get(board.getPiece(pos).getPieceType());
+                    }
+                    else {
+                        builder.append(makeTile(tileColor.get(col), labels, ""));
+                        continue;
                     }
                     builder.append(makeTile(tileColor.get(col), pieceColor, piece));
                 }

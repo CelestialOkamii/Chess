@@ -92,15 +92,15 @@ public class GameDataAccess implements GameAccess{
 
 
     @Override
-    public boolean joinGame(String username, String color, int gameID) throws InputException {
+    public boolean joinGame(String username, String color, String gameName) throws InputException {
         String team = "white_username";
         if (!color.equals("whiteUsername")) {
             team = "black_username";
         }
         try (Connection conn = DatabaseManager.getConnection();
-             PreparedStatement statement = conn.prepareStatement("UPDATE game_data SET " + team + " = ? WHERE game_id = ?")) {
+             PreparedStatement statement = conn.prepareStatement("UPDATE game_data SET " + team + " = ? WHERE game_Name = ?")) {
             statement.setString(1, username);
-            statement.setString(2, String.valueOf(gameID));
+            statement.setString(2, gameName);
             statement.executeUpdate();
         } catch (SQLException ex) {
             throw new InputException("500", "Error: Internal error in joinGame");
@@ -109,20 +109,20 @@ public class GameDataAccess implements GameAccess{
     }
 
     @Override
-    public Map<String, Object> getGame(int gameID) throws InputException {
+    public Map<String, Object> getGame(String gameName) throws InputException {
         Map<String, Object> gameData = new HashMap<>();
         try (Connection conn = DatabaseManager.getConnection();
-             PreparedStatement statement = conn.prepareStatement("SELECT * FROM game_data WHERE game_id = ?")) {
-            statement.setString(1, String.valueOf(gameID));
+             PreparedStatement statement = conn.prepareStatement("SELECT * FROM game_data WHERE game_name = ?")) {
+            statement.setString(1, gameName);
             ResultSet rs = statement.executeQuery();
             if (!rs.next()) {
                 throw new InputException("401", "Error: Unauthorized");
             }
             else {
-                gameData.put("gameID", String.valueOf(gameID));
+                gameData.put("gameID", rs.getString("game_id"));
                 gameData.put("whiteUsername", rs.getString("white_username"));
                 gameData.put("blackUsername", rs.getString("black_username"));
-                gameData.put("gameName", rs.getString("game_name"));
+                gameData.put("gameName", gameName);
                 gameData.put("game", fromJson(rs.getString("game")));
             }
         } catch (SQLException ex) {

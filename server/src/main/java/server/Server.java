@@ -40,7 +40,7 @@ public class Server {
                 post("/session", ctx -> user.login(ctx));
                 delete("/session", ctx -> user.logout(ctx));
                 get("/game", ctx -> game.gameList(ctx));
-                get("/game/{gameID}", ctx -> game.getGame(ctx));
+                get("/game/{gameName}", ctx -> game.getGame(ctx));
                 post("/game", ctx -> game.addGame(ctx));
                 post("/game/{gameID}", ctx -> game.updateGame(ctx));
                 put("/game", ctx -> game.joinGame(ctx));
