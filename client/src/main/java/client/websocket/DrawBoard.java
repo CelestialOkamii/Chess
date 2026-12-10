@@ -44,17 +44,17 @@ public class DrawBoard {
             for (int col = 0; col < 10; col++) {
                 if (color.equals("black")) {
                     currRow = row;
-                    currCol = col;
+                    currCol = 9 - col;
                     rowLabel = 9 - row;
-                    colLabel = 9 - col;
+                    colLabel = col;
                     currTile1 = tiles1;
                     currTile2 = tiles2;
                 }
                 else {
                     currRow = 9 - row;
-                    currCol = 9 - col;
+                    currCol = col;
                     rowLabel = row;
-                    colLabel = col;
+                    colLabel = 9 - col;
                     currTile1 = tiles2;
                     currTile2 = tiles1;
                 }
