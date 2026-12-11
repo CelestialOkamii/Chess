@@ -31,6 +31,11 @@ public class ServerFacade {
     }
 
 
+    public String getServerUrl() {
+        return serverUrl;
+    }
+
+
     public void clearDB() throws FriendlyException {
         interpreter.doDelete("/DELETE", "/db", "");
     }

@@ -69,7 +69,7 @@ public class WebSocketHandler {
         String white = (String) details.get("whiteUsername");
         String black = (String) details.get("blackUsername");
         if (!username.equals(white) && !username.equals(black)) {
-            // Observers are allowed.
+            //observers
         }
         ChessGame game = (ChessGame) details.get("game");
         sessions.addSession(command.getGameID(), ctx);

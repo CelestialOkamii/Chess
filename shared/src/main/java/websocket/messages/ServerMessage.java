@@ -17,18 +17,20 @@ public class ServerMessage {
         NOTIFICATION
     }
 
+
     public ServerMessage(ServerMessageType type) {
         this.serverMessageType = type;
     }
+
 
     public ServerMessage(ChessGame game) {
         this.serverMessageType = ServerMessageType.LOAD_GAME;
         this.game = game;
     }
 
+
     public ServerMessage(ServerMessageType type, String message) {
         this.serverMessageType = type;
-
         if (type == ServerMessageType.ERROR) {
             this.errorMessage = message;
         } else {
@@ -36,21 +38,27 @@ public class ServerMessage {
         }
     }
 
+
     public ServerMessageType getServerMessageType() {
         return this.serverMessageType;
     }
+
 
     public ChessGame getGame() {
         return game;
     }
 
+
     public String getErrorMessage() {
         return errorMessage;
     }
 
+
     public String getMessage() {
         return message;
     }
+
+
 
     @Override
     public boolean equals(Object o) {

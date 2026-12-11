@@ -30,9 +30,9 @@ public class DrawBoard {
 
     public DrawBoard() {
     }
+//Collection<ChessPosition> highlighted
 
-
-    public void drawBoard(String color, ChessBoard board, Collection<ChessPosition> highlighted) {
+    public void drawBoard(String color, ChessBoard board) {
         StringBuilder builder = new StringBuilder();
         int currRow;
         int currCol;

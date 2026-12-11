@@ -53,9 +53,6 @@ public class GameRepl {
                 if (command.equals("-logout")) {
                     isRunning = false;
                 }
-                else if (!command.equals("-gamelist")) {
-                    new GameRepl();//(facade, output, authToken, operationInfo).run(new Scanner(System.in), command);
-                }
                 else if (!operationInfo.containsKey("isEmpty")) {
                     output.giveGameList((List<Map<String, Object>>) operationInfo.get("games"));
                 }
@@ -137,7 +134,7 @@ public class GameRepl {
             return false;
         }
 
-        new DrawBoard().drawBoard(color, currentGame.getBoard());
+        //new DrawBoard().drawBoard(color, currentGame.getBoard());
         return true;
     }
 

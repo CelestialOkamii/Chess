@@ -13,6 +13,7 @@ public class WebSocketSessions {
         sessions.get(gameID).put(session.sessionId(), session);
     }
 
+
     public void removeSession(Integer gameID, WsContext session) {
         Map<String, WsContext> gameSessions = sessions.get(gameID);
         if (gameSessions != null) {
@@ -23,6 +24,7 @@ public class WebSocketSessions {
             }
         }
     }
+
 
     public void broadcast(Integer gameID, String message) {
         Map<String, WsContext> gameSessions = sessions.get(gameID);

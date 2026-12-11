@@ -1,0 +1,73 @@
+package client.websocket;
+
+import com.google.gson.Gson;
+import websocket.commands.UserGameCommand;
+import websocket.messages.ServerMessage;
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.WebSocket;
+import java.util.concurrent.CompletionStage;
+import java.util.function.Consumer;
+
+public class WebSocketCommunicator implements WebSocket.Listener {
+
+    private WebSocket webSocket;
+    private final Gson gson = new Gson();
+    private final Consumer<ServerMessage> messageHandler;
+    private final String serverUrl;
+
+    public WebSocketCommunicator(String serverUrl, Consumer<ServerMessage> messageHandler) {
+        this.serverUrl = serverUrl;
+        this.messageHandler = messageHandler;
+    }
+
+
+    public void connect() throws Exception {
+        String wsUrl = serverUrl.replaceFirst("^http", "ws") + "/ws";
+        webSocket = HttpClient.newHttpClient()
+                .newWebSocketBuilder()
+                .buildAsync(URI.create(wsUrl), this)
+                .join();
+    }
+
+
+    public void send(UserGameCommand command) {
+        if (webSocket == null) {
+            throw new IllegalStateException("WebSocket is not connected.");
+        }
+        String message = gson.toJson(command);
+        webSocket.sendText(message, true);
+    }
+
+
+    public void disconnect() {
+        if (webSocket != null) {
+            webSocket.sendClose(WebSocket.NORMAL_CLOSURE, "Leaving game");
+            webSocket = null;
+        }
+    }
+
+
+
+    @Override
+    public void onOpen(WebSocket webSocket) {
+        WebSocket.Listener.super.onOpen(webSocket);
+        webSocket.request(1);
+    }
+
+    @Override
+    public CompletionStage<?> onText(
+            WebSocket webSocket, CharSequence data, boolean last) {
+
+        ServerMessage message = gson.fromJson(data.toString(), ServerMessage.class);
+        messageHandler.accept(message);
+
+        webSocket.request(1);
+        return null;
+    }
+
+    @Override
+    public void onError(WebSocket webSocket, Throwable error) {
+        System.out.println("WebSocket error: " + error.getMessage());
+    }
+}
