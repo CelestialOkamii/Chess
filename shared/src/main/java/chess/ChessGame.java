@@ -25,10 +25,26 @@ public class ChessGame {
     private boolean blackStale = false;
     private boolean blackCheck = false;
     private boolean blackCheckmate = false;
+    private boolean resigned = false;
+    private boolean isGameOver = false;
 
     public ChessGame() {
         currentBoard.resetBoard();
     }
+
+
+    public boolean isGameOver() {
+        if (isGameOver) {
+            return true;
+        }
+        return false;
+    }
+
+
+    public void setGameOver() {
+        isGameOver = true;
+    }
+
 
     /**
      * @return Which team's turn it is
@@ -134,9 +150,11 @@ public class ChessGame {
             throw new InvalidMoveException("It is not your turn yet, be patient");
         }
         if (isInStalemate(teamColor)) {
+            isGameOver = true;
             throw new InvalidMoveException("Can not move when in Stalemate");
         }
         else if (isInCheckmate(teamColor)) {
+            isGameOver = true;
             throw new InvalidMoveException("You have lost and cannot make further moves");
         }
         else if (isInCheck(teamColor)) {
@@ -202,9 +220,11 @@ public class ChessGame {
     public void changeCheckmate(TeamColor color, boolean tOf) {
         if (color == TeamColor.WHITE) {
             whiteCheckmate = tOf;
+            isGameOver = true;
         }
         else {
             blackCheckmate = tOf;
+            isGameOver = true;
         }
     }
 
@@ -247,9 +267,11 @@ public class ChessGame {
      */
     public boolean isInStalemate(TeamColor teamColor) {
         if (teamColor == TeamColor.WHITE) {
+            isGameOver = true;
             return whiteStale;
         }
         else {
+            isGameOver = true;
             return blackStale;
         }
     }

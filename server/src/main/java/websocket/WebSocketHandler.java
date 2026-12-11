@@ -40,14 +40,14 @@ public class WebSocketHandler {
             UserGameCommand command = gson.fromJson(
                     ctx.message(), UserGameCommand.class);
             if (command == null || command.getCommandType() == null) {
-                sendError(ctx, "Invalid command.");
+                sendError(ctx, "Error: You have not provided a valid command. Please choose one of the commands provided above.");
                 return;
             }
             switch (command.getCommandType()) {
                 case CONNECT -> connect(ctx, command);
                 case MAKE_MOVE -> makeMove(ctx, command);
                 case LEAVE -> leave(ctx, command);
-                case RESIGN -> sendError(ctx, "Resignation is not implemented yet.");
+                case RESIGN -> resign(ctx, command);
             }
         } catch (Exception ex) {
             sendError(ctx, ex.getMessage() == null
@@ -61,11 +61,10 @@ public class WebSocketHandler {
 
         String username = authData.getUsername(command.getAuthToken());
         if (username == null) {
-            sendError(ctx, "Invalid authentication token.");
+            sendError(ctx, "Error: You have not made an account, please register before making more commands.");
             return;
         }
-        Map<String, Object> details =
-                gameData.getGame(String.valueOf(command.getGameID()));
+        Map<String, Object> details = gameData.getGame(String.valueOf(command.getGameID()));
         String white = (String) details.get("whiteUsername");
         String black = (String) details.get("blackUsername");
         if (!username.equals(white) && !username.equals(black)) {
@@ -84,26 +83,29 @@ public class WebSocketHandler {
         Integer gameID = clientGames.get(ctx.sessionId());
         String username = clientUsers.get(ctx.sessionId());
         if (gameID == null || !gameID.equals(command.getGameID())) {
-            sendError(ctx, "You are not connected to this game.");
+            sendError(ctx, "Error: You are not connected to this game.");
             return;
         }
-        Map<String, Object> details =
-                gameData.getGame(String.valueOf(gameID));
+        Map<String, Object> details = gameData.getGame(String.valueOf(gameID));
         String white = (String) details.get("whiteUsername");
         String black = (String) details.get("blackUsername");
         ChessGame game = (ChessGame) details.get("game");
+        if (game.isGameOver()) {
+            sendError(ctx, "Error: This game is already over.");
+            return;
+        }
         if (username.equals(white)) {
             if (game.getTeamTurn() != ChessGame.TeamColor.WHITE) {
-                sendError(ctx, "It is not your turn.");
+                sendError(ctx, "Error: It is not your turn.");
                 return;
             }
         } else if (username.equals(black)) {
             if (game.getTeamTurn() != ChessGame.TeamColor.BLACK) {
-                sendError(ctx, "It is not your turn.");
+                sendError(ctx, "Error: It is not your turn.");
                 return;
             }
         } else {
-            sendError(ctx, "Observers cannot make moves.");
+            sendError(ctx, "Error: Observers cannot make moves.");
             return;
         }
         try {
@@ -112,10 +114,26 @@ public class WebSocketHandler {
             sendError(ctx, ex.getMessage());
             return;
         }
+        ChessGame.TeamColor nextTurn = game.getTeamTurn();
+        String notification = null;
+        if (game.isInCheckmate(nextTurn)) {
+            game.setGameOver();
+            notification = "Checkmate! " + nextTurn + " has lost.";
+        }
+        else if (game.isInStalemate(nextTurn)) {
+            game.setGameOver();
+            notification = "Stalemate! The game is a draw.";
+        }
+        else if (game.isInCheck(nextTurn)) {
+            notification = nextTurn + " is in check!";
+        }
         details.put("game", game);
         gameData.updateGame(String.valueOf(gameID), details);
         ServerMessage response = new ServerMessage(game);
         sessions.broadcast(gameID, gson.toJson(response));
+        if (notification != null) {
+            sessions.broadcast(gameID, gson.toJson(new ServerMessage(ServerMessage.ServerMessageType.NOTIFICATION, notification)));
+        }
     }
 
 
@@ -123,7 +141,7 @@ public class WebSocketHandler {
         Integer gameID = clientGames.get(ctx.sessionId());
         String username = clientUsers.get(ctx.sessionId());
         if (gameID == null || username == null) {
-            sendError(ctx, "You are not connected to a game.");
+            sendError(ctx, "Error: You are not connected to a game.");
             return;
         }
         Map<String, Object> details = gameData.getGame(String.valueOf(gameID));
@@ -138,10 +156,35 @@ public class WebSocketHandler {
         sessions.removeSession(gameID, ctx);
         clientGames.remove(ctx.sessionId());
         clientUsers.remove(ctx.sessionId());
-        sessions.broadcast(gameID, gson.toJson(
-                new ServerMessage(ServerMessage.ServerMessageType.NOTIFICATION,
-                        username + " has left the game.")
-        ));
+        sessions.broadcast(gameID, gson.toJson(new ServerMessage(ServerMessage.ServerMessageType.NOTIFICATION,
+                        username + " has left the game.")));
+    }
+
+
+    private void resign(WsContext ctx, UserGameCommand command) throws InputException {
+        Integer gameID = clientGames.get(ctx.sessionId());
+        String username = clientUsers.get(ctx.sessionId());
+        if (gameID == null || username == null || !gameID.equals(command.getGameID())) {
+            sendError(ctx, "Error: You are not connected to this game.");
+            return;
+        }
+        Map<String, Object> details = gameData.getGame(String.valueOf(gameID));
+        String white = (String) details.get("whiteUsername");
+        String black = (String) details.get("blackUsername");
+        if (!username.equals(white) && !username.equals(black)) {
+            sendError(ctx, "Error: Observers cannot resign.");
+            return;
+        }
+        ChessGame game = (ChessGame) details.get("game");
+        if (game.isGameOver()) {
+            sendError(ctx, "Error: This game is already over.");
+            return;
+        }
+        game.setGameOver();
+        details.put("game", game);
+        gameData.updateGame(String.valueOf(gameID), details);
+        sessions.broadcast(gameID, gson.toJson(new ServerMessage(ServerMessage.ServerMessageType.NOTIFICATION,
+                        username + " has resigned. The game is over.")));
     }
 
 
@@ -155,7 +198,6 @@ public class WebSocketHandler {
 
 
     private void sendError(WsContext ctx, String message) {
-        ctx.send(gson.toJson(new ServerMessage(
-                ServerMessage.ServerMessageType.ERROR, message)));
+        ctx.send(gson.toJson(new ServerMessage(ServerMessage.ServerMessageType.ERROR, message)));
     }
 }

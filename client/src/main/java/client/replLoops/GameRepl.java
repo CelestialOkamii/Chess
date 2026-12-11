@@ -242,10 +242,12 @@ public class GameRepl {
             System.out.println("Resignation cancelled.");
             return false;
         }
-
-        // Send RESIGN through WebSocketCommunicator
-        // Keep the WebSocket connection open
-        // Receive the server notification that the player resigned
+        UserGameCommand command = new UserGameCommand(
+                UserGameCommand.CommandType.RESIGN,
+                authToken,
+                Integer.parseInt(gameID)
+        );
+        communicator.send(command);
         return true;
     }
 }
