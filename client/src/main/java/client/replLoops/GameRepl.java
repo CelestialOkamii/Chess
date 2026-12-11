@@ -4,11 +4,15 @@ import client.serverRequests.*;
 import client.*;
 import chess.*;
 import java.util.*;
+import client.websocket.WebSocketCommunicator;
+import websocket.commands.UserGameCommand;
+import websocket.messages.ServerMessage;
 
 public class GameRepl {
 
     private final ServerFacade facade;
     private final ClientOutput output;
+    private WebSocketCommunicator communicator;
     private boolean isRunning = true;
     private String authToken;
     private String gameID;
@@ -23,7 +27,7 @@ public class GameRepl {
         this.facade = facade;
         this.output = output;
         this.authToken = authToken;
-        this.gameID = (String) gameInfo.get("gameID");
+        this.gameID = String.valueOf(gameInfo.get("gameID"));
         this.color = (String) gameInfo.get("playerColor");
         if (gameInfo.containsKey("observing")) {
             this.isPlayer = false;
@@ -32,7 +36,20 @@ public class GameRepl {
 
     public void run(Scanner scanner) {
         this.scanner = scanner;
-        output.givePostHelp();
+        try {
+            communicator = new WebSocketCommunicator(facade.getServerUrl(), this::handleServerMessage);
+            communicator.connect();
+            UserGameCommand command = new UserGameCommand(
+                    UserGameCommand.CommandType.CONNECT,
+                    authToken,
+                    Integer.parseInt(gameID)
+            );
+            communicator.send(command);
+        } catch (Exception ex) {
+            System.out.println("Could not connect to game: " + ex.getMessage());
+            return;
+        }
+        output.giveGameHelp();
         while (isRunning) {
             System.out.print("\u001B[38;2;190;190;190m<In Game>\u001B[0m");
             String line = scanner.nextLine();
@@ -118,6 +135,18 @@ public class GameRepl {
     }
 
 
+    private void handleServerMessage(ServerMessage message) {
+        if (message.getServerMessageType().toString().equals("LOAD_GAME")) {
+            currentGame = message.getGame();
+            redrawBoard();
+        } else if (message.getServerMessageType().toString().equals("ERROR")) {
+            System.out.println(message.getErrorMessage());
+        } else if (message.getServerMessageType().toString().equals("NOTIFICATION")) {
+            System.out.println(message.getMessage());
+        }
+    }
+
+
     private boolean startsWithInt(String gameName) {
         try {
             Integer.parseInt(String.valueOf(gameName.charAt(0)));
@@ -133,21 +162,35 @@ public class GameRepl {
         if (currentGame == null) {
             return false;
         }
-
-        //new DrawBoard().drawBoard(color, currentGame.getBoard());
+        System.out.println();
+        new DrawBoard().drawBoard(color, currentGame.getBoard());
         return true;
     }
 
 
-    private boolean makeMove(String[] params) throws FriendlyException {
-        // Convert params[0] into the starting ChessPosition
-        // Convert params[1] into the ending ChessPosition
-        // If params.length == 3, validate the promotion piece
-        // Create a ChessMove
-        // Send a MAKE_MOVE message through WebSocketCommunicator
-        // Wait for LOAD_GAME or ERROR from the server asynchronously
-        // Update currentGame when LOAD_GAME arrives
-        return true;
+    private boolean makeMove(String[] params) {
+        try {
+            String start = params[0].toLowerCase();
+            String end = params[1].toLowerCase();
+            int startCol = start.charAt(0) - 'a' + 1;
+            int startRow = start.charAt(1) - '0';
+            int endCol = end.charAt(0) - 'a' + 1;
+            int endRow = end.charAt(1) - '0';
+            ChessPosition startPosition = new ChessPosition(startRow, startCol);
+            ChessPosition endPosition = new ChessPosition(endRow, endCol);
+            ChessPiece.PieceType promotionPiece = null;
+            if (params.length == 3) {
+                promotionPiece = ChessPiece.PieceType.valueOf(params[2].toUpperCase());
+            }
+            ChessMove move = new ChessMove(startPosition, endPosition, promotionPiece);
+            UserGameCommand command = new UserGameCommand(UserGameCommand.CommandType.MAKE_MOVE, authToken,
+                    Integer.parseInt(gameID), move);
+            communicator.send(command);
+            return true;
+        } catch (Exception ex) {
+            output.giveError("game", "Invalid move format. Example: -move e2 e4");
+            return false;
+        }
     }
 
 

@@ -86,7 +86,8 @@ public class ClientOutput {
         System.out.println(heading + "AVAILABLE COMMANDS" + reset);
         System.out.println(operation + "-help" + description + "    - Display all available commands" + reset);
         System.out.println(operation + "-redraw" + description + "    - Redraw the chessboard" + reset);
-        System.out.println(operation + "-move <MOVE> " + description + "    - Moves a chess piece" + reset);
+        System.out.println(operation + "-move <MOVE> " + description + "    - Moves a chess piece. Here is an example: " +
+                "-move e2 e4" + reset);
         System.out.println(operation + "-resign " + description + "    - Confirms that you are willing to leave the game" + reset);
         System.out.println(operation + "-leavegame" + description + "    - Leaves the game you are either playing in or observing. " +
                 "Keep in mind that leaving while you are playing means that you have forfeited the game and cannot rejoin." + reset);

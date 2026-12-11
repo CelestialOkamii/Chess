@@ -88,7 +88,6 @@ public class PostloginRepl {
                     result.put("gameID", gameID.get("gameID"));
                     result.put("playerColor", params[1]);
                     result.put("isSuccessful", "true");
-                    new DrawBoard().drawBoard(params[1], new ChessGame().getBoard());
                 }
             }
             else {
@@ -109,7 +108,6 @@ public class PostloginRepl {
                     joinGame(params[0], params[1]);
                     result.put("isSuccessful", "true");
                     result.put("playerColor", params[1]);
-                    new DrawBoard().drawBoard(params[1], new ChessGame().getBoard());
                 }
                 else {
                     output.giveError("post", "Error: You have not provided a valid color please try again.");
@@ -127,7 +125,6 @@ public class PostloginRepl {
                 result.put("isSuccessful", "true");
                 result.put("playerColor", "white");
                 result.put("observing", true);
-                new DrawBoard().drawBoard("white", new ChessGame().getBoard());
             }
         }
         else {
