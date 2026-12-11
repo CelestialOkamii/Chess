@@ -44,6 +44,20 @@ public class Server {
                 post("/game", ctx -> game.addGame(ctx));
                 post("/game/{gameID}", ctx -> game.updateGame(ctx));
                 put("/game", ctx -> game.joinGame(ctx));
+                ws("/ws", ws -> {
+                    ws.onConnect(ctx -> {
+                        System.out.println("Client connected!");
+                    });
+
+                    ws.onMessage(ctx -> {
+                        System.out.println("Received: " + ctx.message());
+                        ctx.send("Message received!");
+                    });
+
+                    ws.onClose(ctx -> {
+                        System.out.println("Client disconnected!");
+                    });
+                });
             });
         });
     }

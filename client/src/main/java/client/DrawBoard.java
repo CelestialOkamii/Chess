@@ -1,4 +1,4 @@
-package client.websocket;
+package client;
 
 import chess.ChessBoard;
 import chess.ChessGame;
@@ -32,7 +32,7 @@ public class DrawBoard {
     }
 
 
-    public void drawBoard(String color, ChessBoard board) {
+    public void drawBoard(String color, ChessBoard board, Collection<ChessPosition> highlighted) {
         StringBuilder builder = new StringBuilder();
         int currRow;
         int currCol;

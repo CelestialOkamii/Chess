@@ -4,7 +4,6 @@ import chess.*;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
-
 import java.sql.*;
 import java.util.*;
 
@@ -78,11 +77,11 @@ public class GameDataAccess implements GameAccess{
 
 
     @Override
-    public boolean updateGame(int gameID, Map<String, Object> game) throws InputException{
+    public boolean updateGame(String gameName, Map<String, Object> game) throws InputException{
         try (Connection conn = DatabaseManager.getConnection();
-             PreparedStatement statement = conn.prepareStatement("UPDATE game_data SET " + game + " = ? WHERE game_id = ?")) {
-            statement.setString(1, toJson(new ChessGame()));
-            statement.setString(2, String.valueOf(gameID));
+             PreparedStatement statement = conn.prepareStatement("UPDATE game_data SET game = ? WHERE game_id = ?")) {
+            statement.setString(1, "hi");
+            statement.setString(2, gameName);
             statement.executeUpdate();
         } catch (SQLException ex) {
             throw new InputException("500", "Error: Internal error in updateGame");
@@ -118,6 +117,11 @@ public class GameDataAccess implements GameAccess{
         return true;
     }
 
+    @Override
+    public boolean leaveGame(String username, String color, String gameID) {
+        return false;
+    }
+
 
     @Override
     public Map<String, Object> getGame(Object gameInfo) throws InputException {
@@ -145,7 +149,7 @@ public class GameDataAccess implements GameAccess{
                 gameData.put("whiteUsername", rs.getString("white_username"));
                 gameData.put("blackUsername", rs.getString("black_username"));
                 gameData.put("gameName", gameName);
-                gameData.put("game", fromJson(rs.getString("game")));
+                gameData.put("game", rs.getString("game"));
             }
         } catch (SQLException ex) {
             throw new InputException("500", "Error: Internal error in getGame");

@@ -1,6 +1,8 @@
 package client;
 
-import client.websocket.*;
+import client.replLoops.*;
+import client.serverRequests.ServerFacade;
+
 import java.util.Scanner;
 
 public class ClientMain {

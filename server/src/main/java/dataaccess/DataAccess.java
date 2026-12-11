@@ -119,7 +119,7 @@ public class DataAccess implements UserAccess, GameAccess, AuthAccess{
     }
 
     @Override
-    public boolean updateGame(int gameID, Map<String, Object> game) throws InputException{
+    public boolean updateGame(String gameName, Map<String, Object> game) throws InputException{
         gameData.remove(game);
         gameData.add(game);
         return true;
@@ -134,6 +134,11 @@ public class DataAccess implements UserAccess, GameAccess, AuthAccess{
                 return true;
             }
         }
+        return false;
+    }
+
+    @Override
+    public boolean leaveGame(String username, String color, String gameID) {
         return false;
     }
 

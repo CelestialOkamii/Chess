@@ -1,6 +1,6 @@
 package client;
 
-import client.websocket.ServerFacade;
+import client.serverRequests.ServerFacade;
 
 import java.util.ArrayList;
 import java.util.List;

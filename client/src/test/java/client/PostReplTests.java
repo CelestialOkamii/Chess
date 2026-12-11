@@ -1,6 +1,6 @@
 package client;
 
-import client.websocket.*;
+import client.replLoops.*;
 import org.junit.jupiter.api.*;
 import java.io.*;
 import java.util.*;

@@ -57,13 +57,15 @@ public class Game {
         if (newCtx.statusCode() != 200) {
             return newCtx;
         }
-        if (!request.containsKey("playerColor") || !request.containsKey("gameID")) {
-            result = inAndOut.makeErrorMessage("400", "Error: Did not provide game id");
+        if (!request.containsKey("playerColor") || !request.containsKey("move") || !request.containsKey("gameName") ||
+                !request.containsKey("promotionPiece")) {
+            result = inAndOut.makeErrorMessage("400", "Error: You have not provided all of the " +
+                    "necessary information, please provide the necessary information in the format shown above.");
         }
-//        else {
-//            result = gameService.updateGame(gameData, request.get("playerColor"), request.get("move"),
-//            Integer.parseInt(request.get("gameID")), request.get("promotionPiece"));
-//        }
+        else {
+            result = gameService.updateGame(gameData, request.get("playerColor"), request.get("move"),
+                    request.get("gameName"), request.get("promotionPiece"));
+        }
         return inAndOut.responseToHTTP(result, ctx);
     }
 

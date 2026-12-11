@@ -1,4 +1,8 @@
-package client.websocket;
+package client.replLoops;
+
+import client.ClientOutput;
+import client.FriendlyException;
+import client.serverRequests.ServerFacade;
 
 import java.util.*;
 

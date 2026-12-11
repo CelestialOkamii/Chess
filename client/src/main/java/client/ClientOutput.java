@@ -1,4 +1,4 @@
-package client.websocket;
+package client;
 
 import java.util.List;
 import java.util.Map;
@@ -54,8 +54,8 @@ public class ClientOutput {
         String operation = "\u001B[38;2;36;100;65m";
         String description = "\u001B[3;38;2;105;105;105m";
         String reset = "\u001B[0m";
-        System.out.println(heading + "AVAILABLE operationS" + reset);
-        System.out.println(operation + "-help" + description + "    - Display available operations" + reset);
+        System.out.println(heading + "AVAILABLE COMMANDS" + reset);
+        System.out.println(operation + "-help" + description + "    - Display all available commands" + reset);
         System.out.println(operation + "-login <USERNAME> <PASSWORD>" + description + "    - Log into your account" + reset);
         System.out.println(operation + "-register <USERNAME> <PASSWORD> <EMAIL>" + description + "    - Create a new account" + reset);
         System.out.println(operation + "-quit" + description + "    - Exit the application" + reset);
@@ -67,14 +67,31 @@ public class ClientOutput {
         String operation = "\u001B[38;2;36;100;65m";
         String description = "\u001B[3;38;2;105;105;105m";
         String reset = "\u001B[0m";
-        System.out.println(heading + "AVAILABLE OPERATIONS" + reset);
-        System.out.println(operation + "-help" + description + "    - Display available operations" + reset);
+        System.out.println(heading + "AVAILABLE COMMANDS" + reset);
+        System.out.println(operation + "-help" + description + "    - Display all available commands" + reset);
         System.out.println(operation + "-logout" + description + "    - Log out of your account" + reset);
         System.out.println(operation + "-gamelist" + description + "    - Display all available games" + reset);
         System.out.println(operation + "-makegame <GAME NAME> <PLAYER COLOR>" + description + "    - Create a new game" + reset);
         System.out.println(operation + "-joingame <GAME NAME> <PLAYER COLOR>" + description + "    - Join an existing " +
                 "game as White or Black" + reset);
         System.out.println(operation + "-observegame <GAME NAME>" + description + "    - Watch an existing game without playing" + reset);
+    }
+
+
+    public void giveGameHelp() {
+        String heading = "\u001B[1;38;2;80;220;120m";
+        String operation = "\u001B[38;2;36;100;65m";
+        String description = "\u001B[3;38;2;105;105;105m";
+        String reset = "\u001B[0m";
+        System.out.println(heading + "AVAILABLE COMMANDS" + reset);
+        System.out.println(operation + "-help" + description + "    - Display all available commands" + reset);
+        System.out.println(operation + "-redraw" + description + "    - Redraw the chessboard" + reset);
+        System.out.println(operation + "-move <MOVE> " + description + "    - Moves a chess piece" + reset);
+        System.out.println(operation + "-resign " + description + "    - Confirms that you are willing to leave the game" + reset);
+        System.out.println(operation + "-leavegame" + description + "    - Leaves the game you are either playing in or observing. " +
+                "Keep in mind that leaving while you are playing means that you have forfeited the game and cannot rejoin." + reset);
+        System.out.println(operation + "-showmoves <PIECE POSITION>" + description + "    - Highlights all of the possible tiles a " +
+                "chosen piece can move to" + reset);
     }
 
 

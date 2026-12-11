@@ -1,4 +1,4 @@
-package client.websocket;
+package client;
 
 public class FriendlyException extends Throwable{
 

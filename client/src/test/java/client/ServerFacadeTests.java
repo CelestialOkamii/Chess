@@ -1,6 +1,6 @@
 package client;
 
-import client.websocket.*;
+import client.serverRequests.ServerFacade;
 import org.junit.jupiter.api.*;
 import server.Server;
 import java.util.*;

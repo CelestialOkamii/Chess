@@ -1,6 +1,10 @@
-package client.websocket;
+package client.replLoops;
 
 import chess.*;
+import client.ClientOutput;
+import client.DrawBoard;
+import client.FriendlyException;
+import client.serverRequests.ServerFacade;
 
 import java.util.*;
 
@@ -40,7 +44,7 @@ public class PostloginRepl {
                     isRunning = false;
                 }
                 else if (!command.equals("-gamelist")) {
-                    new GameRepl();//(facade, output, authToken, operationInfo).run(new Scanner(System.in), command);
+                    new GameRepl(facade, output, authToken, operationInfo).run(new Scanner(System.in));
                 }
                 else if (!operationInfo.containsKey("isEmpty")) {
                     output.giveGameList((List<Map<String, Object>>) operationInfo.get("games"));
