@@ -25,14 +25,19 @@ public class DrawBoard {
     ArrayList<String> tiles2 = new ArrayList<>(Arrays.asList(tan, darkBrown, tan, darkBrown, tan, darkBrown, tan, darkBrown));
     String border = "\u001B[48;2;36;71;53m";
     String labels = "\u001B[38;2;198;166;107m";
+    String highlighted = "\u001B[48;2;145;170;125m";
     String whitePiece = "\u001B[38;2;245;235;221m";
     String blackPiece = "\u001B[38;2;15;15;15m";
 
     public DrawBoard() {
     }
-//Collection<ChessPosition> highlighted
 
     public void drawBoard(String color, ChessBoard board) {
+        drawBoard(color, board, new ArrayList<>());
+    }
+
+
+    public void drawBoard(String color, ChessBoard board, Collection<ChessPosition> highlights) {
         StringBuilder builder = new StringBuilder();
         int currRow;
         int currCol;
@@ -69,7 +74,6 @@ public class DrawBoard {
                 }
                 else {
                     ChessPosition pos = new ChessPosition(currRow, currCol);
-                    boolean hasPiece = true;
                     ArrayList<String> tileColor;
                     String pieceColor;
                     String piece;
@@ -79,22 +83,22 @@ public class DrawBoard {
                     else {
                         tileColor = currTile2;
                     }
+                    String background = tileColor.get(currCol - 1);
+                    if (highlights.contains(pos)) {
+                        background = highlighted;
+                    }
                     if (board.getPiece(pos) == null) {
-                        hasPiece = false;
-                    }
-                    if (hasPiece && board.getPiece(pos).getTeamColor() == ChessGame.TeamColor.WHITE) {
-                        pieceColor = whitePiece;
-                        piece = pieces.get(board.getPiece(pos).getPieceType());
-                    }
-                    else if (hasPiece) {
-                        pieceColor = blackPiece;
-                        piece = pieces.get(board.getPiece(pos).getPieceType());
-                    }
-                    else {
-                        builder.append(makeTile(tileColor.get(currCol - 1), labels, " "));
+                        builder.append(makeTile(background, labels, " "));
                         continue;
                     }
-                    builder.append(makeTile(tileColor.get(currCol - 1), pieceColor, piece));
+                    if (board.getPiece(pos).getTeamColor() == ChessGame.TeamColor.WHITE) {
+                        pieceColor = whitePiece;
+                    }
+                    else {
+                        pieceColor = blackPiece;
+                    }
+                    piece = pieces.get(board.getPiece(pos).getPieceType());
+                    builder.append(makeTile(background, pieceColor, piece));
                 }
             }
             builder.append("\n");

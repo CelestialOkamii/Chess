@@ -21,6 +21,7 @@ public class GameRepl {
     private Scanner scanner;
     private ChessGame currentGame;
     private boolean hasLeftGame = false;
+    private boolean gameLoaded = false;
 
 
     public GameRepl(ServerFacade facade, ClientOutput output, String authToken, Map<String, Object> gameInfo) {
@@ -50,6 +51,14 @@ public class GameRepl {
             return;
         }
         output.giveGameHelp();
+        while (isRunning && !gameLoaded) {
+            try {
+                Thread.sleep(50);
+            } catch (InterruptedException ex) {
+                Thread.currentThread().interrupt();
+                return;
+            }
+        }
         while (isRunning) {
             System.out.print("\u001B[38;2;190;190;190m<In Game>\u001B[0m");
             String line = scanner.nextLine();
@@ -65,28 +74,14 @@ public class GameRepl {
             String[] tokens = input.trim().split("\\s+");
             String command = (tokens.length > 0) ? tokens[0].toLowerCase() : "";
             String[] params = Arrays.copyOfRange(tokens, 1, tokens.length);
-            Map<String, Object> operationInfo = chooseRoute(command, params);
-            if (operationInfo.get("isSuccessful").equals("true")) {
-                if (command.equals("-logout")) {
-                    isRunning = false;
-                }
-                else if (!operationInfo.containsKey("isEmpty")) {
-                    output.giveGameList((List<Map<String, Object>>) operationInfo.get("games"));
-                }
-            }
+            chooseRoute(command, params);
         } catch (FriendlyException ex) {
-            output.giveError("post", ex.getMessage());
+            output.giveError("game", ex.getMessage());
         }
     }
 
 
     private Map<String, Object> chooseRoute(String command, String[] params) throws FriendlyException {
-        //help, leave game and if playing resign/forfeit the game, highlight legal moves, make move, redraw board
-        //-help, -redraw, -leavegame, -showmoves, -move
-        //game object is returned in json
-        //check promotion piece here, update after checking move
-        // make sure that update game checks for valid promotion pieces, that move is in format letter number
-        // letter number and if message mentions them not giving a promotion piece show them the piece types they can choose from
         Map<String, Object> result = new HashMap<>(Map.of("isSuccessful", "false"));
         if (command.equals("-help")) {
             output.giveGameHelp();
@@ -139,6 +134,7 @@ public class GameRepl {
         if (message.getServerMessageType().toString().equals("LOAD_GAME")) {
             currentGame = message.getGame();
             redrawBoard();
+            gameLoaded = true;
         } else if (message.getServerMessageType().toString().equals("ERROR")) {
             System.out.println(message.getErrorMessage());
         } else if (message.getServerMessageType().toString().equals("NOTIFICATION")) {
@@ -195,14 +191,34 @@ public class GameRepl {
 
 
     private boolean showMoves(String position) {
-        // Convert the supplied position into a ChessPosition
-        // Get the piece at that position
-        // If there is no piece, display an error
-        // Call currentGame.validMoves(position)
-        // Collect the selected position and all legal destination positions
-        // Pass those positions to DrawBoard
-        return true;
+        try {
+            position = position.toLowerCase();
+            int col = position.charAt(0) - 'a' + 1;
+            int row = position.charAt(1) - '0';
+            if (!position.matches("[a-h][1-8]")) {
+                output.giveError("game", "Error: Invalid position. Example: -showmoves e2");
+                return false;
+            }
+            ChessPosition chessPosition = new ChessPosition(row, col);
+            ChessPiece piece = currentGame.getBoard().getPiece(chessPosition);
+            if (piece == null) {
+                output.giveError("game", "Error: There is no piece at that position.");
+                return false;
+            }
+            Collection<ChessMove> moves = currentGame.validMoves(chessPosition);
+            ArrayList<ChessPosition> highlights = new ArrayList<>();
+            highlights.add(chessPosition);
+            for (ChessMove move : moves) {
+                highlights.add(move.getEndPosition());
+            }
+            new DrawBoard().drawBoard(color, currentGame.getBoard(), highlights);
+            return true;
+        } catch (Exception ex) {
+            output.giveError("game", "Error: Could not display legal moves.");
+            return false;
+        }
     }
+
 
     private boolean leaveGame() throws FriendlyException {
         // Send LEAVE through WebSocketCommunicator
