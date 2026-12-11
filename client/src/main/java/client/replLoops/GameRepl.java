@@ -95,7 +95,7 @@ public class GameRepl {
                 result.put("isSuccessful", String.valueOf(makeMove(params)));
             }
             else {
-                output.giveError("game", "Please provide a starting and ending position.");
+                output.giveError("game", "Error: Please provide a starting and ending position.");
             }
         }
         else if (command.equals("-showmoves")) {
@@ -103,7 +103,7 @@ public class GameRepl {
                 result.put("isSuccessful", String.valueOf(showMoves(params[0])));
             }
             else {
-                output.giveError("game", "Please provide a valid piece position.");
+                output.giveError("game", "Error: Please provide a valid piece position.");
             }
         }
         else if (command.equals("-leavegame")) {
@@ -117,11 +117,11 @@ public class GameRepl {
                 result.put("isSuccessful", String.valueOf(resign()));
             }
             else {
-                output.giveError("game", "Observers cannot resign from a game.");
+                output.giveError("game", "Error: Observers cannot resign from a game.");
             }
         }
         else {
-            output.giveError("game", "Invalid command. Type -help to see available commands.");
+            output.giveError("game", "Error: You have not provided a valid command. Please choose one of the commands provided above.");
         }
         if (result.get("isSuccessful").equals("true")) {
             output.successfulOperation(command);
@@ -220,10 +220,16 @@ public class GameRepl {
     }
 
 
-    private boolean leaveGame() throws FriendlyException {
-        // Send LEAVE through WebSocketCommunicator
-        // Disconnect the WebSocket
-        // Return true so the REPL transitions back to post-login
+    private boolean leaveGame() {
+        UserGameCommand command = new UserGameCommand(
+                UserGameCommand.CommandType.LEAVE,
+                authToken,
+                Integer.parseInt(gameID)
+        );
+        communicator.send(command);
+        communicator.disconnect();
+        hasLeftGame = true;
+        isRunning = false;
         return true;
     }
 

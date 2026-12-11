@@ -119,13 +119,29 @@ public class WebSocketHandler {
     }
 
 
-    private void leave(WsContext ctx, UserGameCommand command) {
+    private void leave(WsContext ctx, UserGameCommand command) throws InputException {
         Integer gameID = clientGames.get(ctx.sessionId());
-        if (gameID != null) {
-            sessions.removeSession(gameID, ctx);
+        String username = clientUsers.get(ctx.sessionId());
+        if (gameID == null || username == null) {
+            sendError(ctx, "You are not connected to a game.");
+            return;
         }
+        Map<String, Object> details = gameData.getGame(String.valueOf(gameID));
+        String white = (String) details.get("whiteUsername");
+        String black = (String) details.get("blackUsername");
+        if (username.equals(white)) {
+            gameData.leaveGame(username, "whiteUsername", String.valueOf(gameID));
+        }
+        else if (username.equals(black)) {
+            gameData.leaveGame(username, "blackUsername", String.valueOf(gameID));
+        }
+        sessions.removeSession(gameID, ctx);
         clientGames.remove(ctx.sessionId());
         clientUsers.remove(ctx.sessionId());
+        sessions.broadcast(gameID, gson.toJson(
+                new ServerMessage(ServerMessage.ServerMessageType.NOTIFICATION,
+                        username + " has left the game.")
+        ));
     }
 
 

@@ -119,8 +119,26 @@ public class GameDataAccess implements GameAccess{
     }
 
     @Override
-    public boolean leaveGame(String username, String color, String gameID) {
-        return false;
+    public boolean leaveGame(String username, String color, String gameID) throws InputException {
+        String team;
+        if (color.equals("whiteUsername")) {
+            team = "white_username";
+        }
+        else if (color.equals("blackUsername")) {
+            team = "black_username";
+        }
+        else {
+            throw new InputException("400", "Error: The color you provided is not an option. Please choose white or black.");
+        }
+        String sql = "UPDATE game_data SET " + team + " = NULL WHERE game_id = ? AND " + team + " = ?";
+        try (Connection conn = DatabaseManager.getConnection();
+             PreparedStatement statement = conn.prepareStatement(sql)) {
+            statement.setInt(1, Integer.parseInt(gameID));
+            statement.setString(2, username);
+            return statement.executeUpdate() > 0;
+        } catch (SQLException ex) {
+            throw new InputException("500", "Error: Internal error in leaveGame");
+        }
     }
 
 
