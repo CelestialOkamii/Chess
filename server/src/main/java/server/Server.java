@@ -3,12 +3,15 @@ package server;
 import dataaccess.*;
 import handlers.*;
 import io.javalin.Javalin;
+import websocket.WebSocketHandler;
+
 import static io.javalin.apibuilder.ApiBuilder.*;
 
 public class Server {
 
 
     private final Javalin javalin;
+    private final WebSocketHandler webSocketHandler;
     final DatabaseManager dataAccess;
     final UserAccess userData;
     final AuthAccess  authData;
@@ -28,6 +31,7 @@ public class Server {
         this.userData = dataAccess.getUserData();
         this.authData = dataAccess.getAuthData();
         this.gameData = dataAccess.getGameData();
+        this.webSocketHandler = new WebSocketHandler(authData, gameData);
         this.inAndOut = new InAndOut(authData);
         this.clear = new Clear(inAndOut, authData, userData, gameData);
         this.user = new User(userData, authData, inAndOut);
@@ -44,20 +48,7 @@ public class Server {
                 post("/game", ctx -> game.addGame(ctx));
                 post("/game/{gameID}", ctx -> game.updateGame(ctx));
                 put("/game", ctx -> game.joinGame(ctx));
-                ws("/ws", ws -> {
-                    ws.onConnect(ctx -> {
-                        System.out.println("Client connected!");
-                    });
-
-                    ws.onMessage(ctx -> {
-                        System.out.println("Received: " + ctx.message());
-                        ctx.send("Message received!");
-                    });
-
-                    ws.onClose(ctx -> {
-                        System.out.println("Client disconnected!");
-                    });
-                });
+                ws("/ws", webSocketHandler::configure);
             });
         });
     }

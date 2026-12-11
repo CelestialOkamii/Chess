@@ -1,0 +1,145 @@
+
+package websocket;
+
+import chess.*;
+import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
+import dataaccess.*;
+import io.javalin.websocket.*;
+import websocket.commands.UserGameCommand;
+import websocket.messages.ServerMessage;
+import java.util.*;
+import java.util.concurrent.ConcurrentHashMap;
+
+public class WebSocketHandler {
+
+    private final AuthAccess authData;
+    private final GameAccess gameData;
+    private final WebSocketSessions sessions;
+    private final Gson gson = new GsonBuilder()
+            .enableComplexMapKeySerialization()
+            .create();
+    private final Map<String, Integer> clientGames = new ConcurrentHashMap<>();
+    private final Map<String, String> clientUsers = new ConcurrentHashMap<>();
+
+    public WebSocketHandler(AuthAccess authData, GameAccess gameData) {
+        this.authData = authData;
+        this.gameData = gameData;
+        this.sessions = new WebSocketSessions();
+    }
+
+
+    public void configure(WsConfig ws) {
+        ws.onMessage(this::onMessage);
+        ws.onClose(ctx -> removeClient(ctx));
+    }
+
+
+    private void onMessage(WsMessageContext ctx) {
+        try {
+            UserGameCommand command = gson.fromJson(
+                    ctx.message(), UserGameCommand.class);
+            if (command == null || command.getCommandType() == null) {
+                sendError(ctx, "Invalid command.");
+                return;
+            }
+            switch (command.getCommandType()) {
+                case CONNECT -> connect(ctx, command);
+                case MAKE_MOVE -> makeMove(ctx, command);
+                case LEAVE -> leave(ctx, command);
+                case RESIGN -> sendError(ctx, "Resignation is not implemented yet.");
+            }
+        } catch (Exception ex) {
+            sendError(ctx, ex.getMessage() == null
+                    ? "Invalid command." : ex.getMessage());
+        }
+    }
+
+
+    private void connect(WsContext ctx, UserGameCommand command)
+            throws InputException {
+
+        String username = authData.getUsername(command.getAuthToken());
+        if (username == null) {
+            sendError(ctx, "Invalid authentication token.");
+            return;
+        }
+        Map<String, Object> details =
+                gameData.getGame(String.valueOf(command.getGameID()));
+        String white = (String) details.get("whiteUsername");
+        String black = (String) details.get("blackUsername");
+        if (!username.equals(white) && !username.equals(black)) {
+            // Observers are allowed.
+        }
+        ChessGame game = (ChessGame) details.get("game");
+        sessions.addSession(command.getGameID(), ctx);
+        clientGames.put(ctx.sessionId(), command.getGameID());
+        clientUsers.put(ctx.sessionId(), username);
+        ctx.send(gson.toJson(new ServerMessage(game)));
+    }
+
+
+    private void makeMove(WsContext ctx, UserGameCommand command)
+            throws InputException {
+        Integer gameID = clientGames.get(ctx.sessionId());
+        String username = clientUsers.get(ctx.sessionId());
+        if (gameID == null || !gameID.equals(command.getGameID())) {
+            sendError(ctx, "You are not connected to this game.");
+            return;
+        }
+        Map<String, Object> details =
+                gameData.getGame(String.valueOf(gameID));
+        String white = (String) details.get("whiteUsername");
+        String black = (String) details.get("blackUsername");
+        ChessGame game = (ChessGame) details.get("game");
+        if (username.equals(white)) {
+            if (game.getTeamTurn() != ChessGame.TeamColor.WHITE) {
+                sendError(ctx, "It is not your turn.");
+                return;
+            }
+        } else if (username.equals(black)) {
+            if (game.getTeamTurn() != ChessGame.TeamColor.BLACK) {
+                sendError(ctx, "It is not your turn.");
+                return;
+            }
+        } else {
+            sendError(ctx, "Observers cannot make moves.");
+            return;
+        }
+        try {
+            game.makeMove(command.getMove());
+        } catch (InvalidMoveException ex) {
+            sendError(ctx, ex.getMessage());
+            return;
+        }
+        details.put("game", game);
+        gameData.updateGame(String.valueOf(gameID), details);
+        ServerMessage response = new ServerMessage(game);
+        sessions.broadcast(gameID, gson.toJson(response));
+    }
+
+
+    private void leave(WsContext ctx, UserGameCommand command) {
+        Integer gameID = clientGames.get(ctx.sessionId());
+        if (gameID != null) {
+            sessions.removeSession(gameID, ctx);
+        }
+        clientGames.remove(ctx.sessionId());
+        clientUsers.remove(ctx.sessionId());
+    }
+
+
+    private void removeClient(WsContext ctx) {
+        Integer gameID = clientGames.remove(ctx.sessionId());
+        if (gameID != null) {
+            sessions.removeSession(gameID, ctx);
+        }
+        clientUsers.remove(ctx.sessionId());
+    }
+
+
+    private void sendError(WsContext ctx, String message) {
+        ctx.send(gson.toJson(new ServerMessage(
+                ServerMessage.ServerMessageType.ERROR, message)));
+    }
+}
