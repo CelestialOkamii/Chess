@@ -109,9 +109,6 @@ public class ServerFacade {
     }
 
 
-    //make update games endpoint contain gameid
-
-
     public void joinGame(String authToken, String gameName, String color)
             throws FriendlyException {
         String body = gson.toJson(

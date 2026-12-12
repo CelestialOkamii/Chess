@@ -32,7 +32,7 @@ public class InAndOut {
 
 
     public Context responseToHTTP(Map<String, String> response, Context ctx) {
-        if(response.containsKey("error")) {
+        if (response.containsKey("error")) {
             int errorCode = Integer.parseInt(response.get("error"));
             String json = gson.toJson(Map.of("message", response.get("message")));
             ctx.status(errorCode).result(json);
@@ -51,8 +51,15 @@ public class InAndOut {
 
     public Context getToHTTP(List<Map<String, Object>> result, Context ctx) {
         ctx.status(200);
-        String json = gson.toJson(Map.of("games", result));
-        ctx.result(json);
+        if (result.getFirst().containsKey("error")) {
+            int errorCode = Integer.parseInt((String) result.getFirst().get("error"));
+            String json = gson.toJson(Map.of("message", result.getFirst().get("message")));
+            ctx.status(errorCode).result(json);
+        }
+        else {
+            String json = gson.toJson(Map.of("games", result));
+            ctx.result(json);
+        }
         return ctx;
     }
 
@@ -72,6 +79,11 @@ public class InAndOut {
 
 
     public Map<String, String> makeErrorMessage(String errorCode, String message) {
+        return new HashMap<>(Map.of("error", errorCode, "message", message));
+    }
+
+
+    public Map<String, Object> makeGameErrorMessage(String errorCode, String message) {
         return new HashMap<>(Map.of("error", errorCode, "message", message));
     }
 }

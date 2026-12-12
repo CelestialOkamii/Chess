@@ -25,7 +25,6 @@ public class ChessGame {
     private boolean blackStale = false;
     private boolean blackCheck = false;
     private boolean blackCheckmate = false;
-    private boolean resigned = false;
     private boolean isGameOver = false;
 
     public ChessGame() {
@@ -237,9 +236,11 @@ public class ChessGame {
      */
     public boolean isInCheckmate(TeamColor teamColor) {
         if (teamColor == TeamColor.WHITE) {
+            isGameOver = true;
             return whiteCheckmate;
         }
         else {
+            isGameOver = true;
             return blackCheckmate;
         }
     }
@@ -267,11 +268,9 @@ public class ChessGame {
      */
     public boolean isInStalemate(TeamColor teamColor) {
         if (teamColor == TeamColor.WHITE) {
-            isGameOver = true;
             return whiteStale;
         }
         else {
-            isGameOver = true;
             return blackStale;
         }
     }
@@ -365,6 +364,7 @@ public class ChessGame {
         else {
             changeStalemate(color, rules.createsEnding(currentBoard, sameTeam, oppTeam, kingPos));
         }
+        isGameOver = true;
     }
 
 

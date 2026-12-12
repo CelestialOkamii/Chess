@@ -94,9 +94,9 @@ public class HttpInterpreter {
         try {
             response = client.send(request, HttpResponse.BodyHandlers.ofString());
             if (response.statusCode() >= 400) {
-                Type errorMap = new TypeToken<Map<String, String>>() {}.getType();
-                Map<String, String> error = gson.fromJson(response.body(), errorMap);
-                throw new FriendlyException(response.statusCode(), error.get("message"));
+                Type errorMap = new TypeToken<Map<String, Object>>() {}.getType();
+                Map<String, Object> error = gson.fromJson(response.body(), errorMap);
+                throw new FriendlyException(response.statusCode(), String.valueOf(error.get("message")));
             }
         }
         catch (Exception ex) {

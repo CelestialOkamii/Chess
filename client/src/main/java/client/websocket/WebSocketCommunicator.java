@@ -1,6 +1,7 @@
 package client.websocket;
 
 import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
 import websocket.commands.UserGameCommand;
 import websocket.messages.ServerMessage;
 import java.net.URI;
@@ -12,7 +13,7 @@ import java.util.function.Consumer;
 public class WebSocketCommunicator implements WebSocket.Listener {
 
     private WebSocket webSocket;
-    private final Gson gson = new Gson();
+    private final Gson gson = new GsonBuilder().enableComplexMapKeySerialization().create();
     private final Consumer<ServerMessage> messageHandler;
     private final String serverUrl;
 
@@ -56,13 +57,15 @@ public class WebSocketCommunicator implements WebSocket.Listener {
     }
 
     @Override
-    public CompletionStage<?> onText(
-            WebSocket webSocket, CharSequence data, boolean last) {
-
-        ServerMessage message = gson.fromJson(data.toString(), ServerMessage.class);
-        messageHandler.accept(message);
-
-        webSocket.request(1);
+    public CompletionStage<?> onText(WebSocket webSocket, CharSequence data, boolean last) {
+        try {
+            ServerMessage message = gson.fromJson(data.toString(), ServerMessage.class);
+            messageHandler.accept(message);
+        } catch (Exception ex) {
+            System.out.println("Error processing server message: " + ex.getMessage());
+        } finally {
+            webSocket.request(1);
+        }
         return null;
     }
 

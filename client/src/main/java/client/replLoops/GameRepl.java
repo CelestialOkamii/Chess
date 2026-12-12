@@ -106,7 +106,7 @@ public class GameRepl {
                 output.giveError("game", "Error: Please provide a valid piece position.");
             }
         }
-        else if (command.equals("-leavegame")) {
+        else if (command.equals("-leave")) {
             result.put("isSuccessful", String.valueOf(leaveGame()));
             if (result.get("isSuccessful").equals("true")) {
                 isRunning = false;
@@ -139,17 +139,6 @@ public class GameRepl {
             System.out.println(message.getErrorMessage());
         } else if (message.getServerMessageType().toString().equals("NOTIFICATION")) {
             System.out.println(message.getMessage());
-        }
-    }
-
-
-    private boolean startsWithInt(String gameName) {
-        try {
-            Integer.parseInt(String.valueOf(gameName.charAt(0)));
-            return true;
-        }
-        catch (Exception ex) {
-            return false;
         }
     }
 
@@ -237,7 +226,6 @@ public class GameRepl {
     private boolean resign() throws FriendlyException {
         System.out.print("Are you sure you want to resign? (yes/no): ");
         String answer = scanner.nextLine().trim().toLowerCase();
-
         if (!answer.equals("yes") && !answer.equals("y")) {
             System.out.println("Resignation cancelled.");
             return false;

@@ -59,8 +59,8 @@ public class PreloginRepl {
                     return authInfo;
                 }
                 else {
-                    output.giveError("pre", "Error: You have either entered more items than your username, password, " +
-                            "and email or less. Please follow the format provided in the help menu provided above.");
+                    output.giveError("pre", "Error: You have entered this command incorrectly. " +
+                            "Please follow the format provided in the help menu provided above.");
                     return result;
                 }
             }
@@ -71,8 +71,8 @@ public class PreloginRepl {
                     return authInfo;
                 }
                 else {
-                    output.giveError("pre", "Error: You have not provided all of the " +
-                    "necessary information, please provide the necessary information in the format shown above.");
+                    output.giveError("pre", "Error: You entered the required information for this command " +
+                            "incorrectly. Please follow the format shown above");
                     return result;
                 }
             }

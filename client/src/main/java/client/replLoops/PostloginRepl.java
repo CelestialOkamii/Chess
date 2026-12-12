@@ -88,11 +88,12 @@ public class PostloginRepl {
                     result.put("gameID", gameID.get("gameID"));
                     result.put("playerColor", params[1]);
                     result.put("isSuccessful", "true");
+                    System.out.println("Game ID: " + gameID);
                 }
             }
             else {
-                output.giveError("post", "Error: You have either entered more items than your username, password, and email " +
-                        "or less. Please follow the format provided in the help menu provided above.");
+                output.giveError("post", "Error: You have entered this command incorrectly. " +
+                        "Please follow the format provided in the help menu provided above.");
             }
         }
         else if (command.equals("-joingame")) {
@@ -103,28 +104,41 @@ public class PostloginRepl {
                         output.giveError("post", "Error: Game names cannot start with numbers or contain special " +
                                 "characters, please provide a different game to join.");
                     }
-                    int gameID = Integer.parseInt((String) getGame(params[0]).get("gameID"));
-                    result.put("gameID", gameID);
-                    joinGame(params[0], params[1]);
-                    result.put("isSuccessful", "true");
-                    result.put("playerColor", params[1]);
+                    Map<String, Object> game =  getGame(params[0]);
+                    if (game.containsKey("isSuccessful")) {
+                        result = game;
+                    }
+                    else {
+                        int gameID = Integer.parseInt((String) game.get("gameID"));
+                        result.put("gameID", gameID);
+                        joinGame(params[0], params[1]);
+                        result.put("isSuccessful", "true");
+                        result.put("playerColor", params[1]);
+                        System.out.println("Game ID: " + gameID);
+                    }
                 }
                 else {
                     output.giveError("post", "Error: You have not provided a valid color please try again.");
                 }
             }
             else {
-                output.giveError("post", "Error: You have either entered more items than your username, password, and email " +
-                        "or less. Please follow the format provided in the help menu provided above.");
+                output.giveError("post", "Error: You have entered this command incorrectly. " +
+                        "Please follow the format provided in the help menu provided above.");
             }
         }
         else if (command.equals("-observegame")) {
             // -og gameID
             if (params.length == 1) {
-                result.put("gameID", params[0]);
-                result.put("isSuccessful", "true");
-                result.put("playerColor", "white");
-                result.put("observing", true);
+                Map<String, Object> game = getGame(params[0]);
+                if (game.containsKey("isSuccessful")) {
+                    output.giveError("post", "Error: The game you have chosen does not exist.");
+                }
+                else {
+                    result.put("gameID", params[0]);
+                    result.put("isSuccessful", "true");
+                    result.put("playerColor", "white");
+                    result.put("observing", true);
+                }
             }
         }
         else {
@@ -176,7 +190,7 @@ public class PostloginRepl {
 
 
     private Map<String, Object> getGame(String gameName) {
-        Map<String, Object> result = new HashMap<>();
+        Map<String, Object> result = new HashMap<>(Map.of("isSuccessful", "false"));
         try {
             result = facade.getGame(authToken, gameName);
         }

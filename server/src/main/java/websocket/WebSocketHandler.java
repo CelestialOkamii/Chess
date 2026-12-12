@@ -16,9 +16,7 @@ public class WebSocketHandler {
     private final AuthAccess authData;
     private final GameAccess gameData;
     private final WebSocketSessions sessions;
-    private final Gson gson = new GsonBuilder()
-            .enableComplexMapKeySerialization()
-            .create();
+    private final Gson gson = new GsonBuilder().enableComplexMapKeySerialization().create();
     private final Map<String, Integer> clientGames = new ConcurrentHashMap<>();
     private final Map<String, String> clientUsers = new ConcurrentHashMap<>();
 
@@ -39,6 +37,7 @@ public class WebSocketHandler {
         try {
             UserGameCommand command = gson.fromJson(
                     ctx.message(), UserGameCommand.class);
+            System.out.println("Received command: " + command.getCommandType());
             if (command == null || command.getCommandType() == null) {
                 sendError(ctx, "Error: You have not provided a valid command. Please choose one of the commands provided above.");
                 return;
@@ -51,14 +50,13 @@ public class WebSocketHandler {
             }
         } catch (Exception ex) {
             sendError(ctx, ex.getMessage() == null
-                    ? "Invalid command." : ex.getMessage());
+                    ? "Error: You have not provided a valid command. Please choose one of the commands provided above." : ex.getMessage());
         }
     }
 
 
     private void connect(WsContext ctx, UserGameCommand command)
             throws InputException {
-
         String username = authData.getUsername(command.getAuthToken());
         if (username == null) {
             sendError(ctx, "Error: You have not made an account, please register before making more commands.");
@@ -90,6 +88,24 @@ public class WebSocketHandler {
         String white = (String) details.get("whiteUsername");
         String black = (String) details.get("blackUsername");
         ChessGame game = (ChessGame) details.get("game");
+        ChessGame.TeamColor playerColor;
+        System.out.println("Processing move...");
+        System.out.println("Move: " + command.getMove());
+        if (username.equals(white)) {
+            playerColor = ChessGame.TeamColor.WHITE;
+        }
+        else if (username.equals(black)) {
+            playerColor = ChessGame.TeamColor.BLACK;
+        }
+        else {
+            sendError(ctx, "Observers cannot make moves.");
+            return;
+        }
+        ChessPiece piece = game.getBoard().getPiece(command.getMove().getStartPosition());
+        if (piece == null || piece.getTeamColor() != playerColor) {
+            sendError(ctx, "Error: You cannot move that piece.");
+            return;
+        }
         if (game.isGameOver()) {
             sendError(ctx, "Error: This game is already over.");
             return;
@@ -110,25 +126,39 @@ public class WebSocketHandler {
         }
         try {
             game.makeMove(command.getMove());
+            ChessGame.TeamColor nextTurn = game.getTeamTurn();
+
+            System.out.println("Next turn: " + nextTurn);
+            System.out.println("Is in check: " + game.isInCheck(nextTurn));
+            System.out.println("Is checkmate: " + game.isInCheckmate(nextTurn));
+            System.out.println("Is stalemate: " + game.isInStalemate(nextTurn));
+            System.out.println("Game over: " + game.isGameOver());
         } catch (InvalidMoveException ex) {
+            System.out.println("There is an error going undetected");
             sendError(ctx, ex.getMessage());
             return;
         }
+        System.out.println("Move completed.");
+        System.out.println("Next turn: " + game.getTeamTurn());
         ChessGame.TeamColor nextTurn = game.getTeamTurn();
         String notification = null;
         if (game.isInCheckmate(nextTurn)) {
             game.setGameOver();
+            System.out.println("in checkmate");
             notification = "Checkmate! " + nextTurn + " has lost.";
         }
         else if (game.isInStalemate(nextTurn)) {
             game.setGameOver();
+            System.out.println("in stalemate");
             notification = "Stalemate! The game is a draw.";
         }
         else if (game.isInCheck(nextTurn)) {
+            System.out.println("is in check");
             notification = nextTurn + " is in check!";
         }
         details.put("game", game);
         gameData.updateGame(String.valueOf(gameID), details);
+        System.out.println("Game saved.");
         ServerMessage response = new ServerMessage(game);
         sessions.broadcast(gameID, gson.toJson(response));
         if (notification != null) {
@@ -176,7 +206,9 @@ public class WebSocketHandler {
             return;
         }
         ChessGame game = (ChessGame) details.get("game");
+        System.out.print("in resign");
         if (game.isGameOver()) {
+            System.out.println(game.isGameOver());
             sendError(ctx, "Error: This game is already over.");
             return;
         }

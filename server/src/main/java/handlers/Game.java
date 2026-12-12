@@ -23,12 +23,18 @@ public class Game {
 
 
     public Context gameList(Context ctx) throws InputException{
+        List<Map<String, Object>> result;
         inAndOut.requestToJava(ctx);
         Context newCtx = inAndOut.authenticate(ctx.header("authorization"), ctx);
         if (newCtx.statusCode() != 200) {
             return newCtx;
         }
-        List<Map<String, Object>> result = gameService.getGameList(gameData);
+        try {
+            result = gameService.getGameList(gameData);
+        }
+        catch (InputException ex) {
+            result = Arrays.asList(inAndOut.makeGameErrorMessage(ex.getErrorCode(), ex.getMessage()));
+        }
         return inAndOut.getToHTTP(result, ctx);
     }
 
@@ -45,7 +51,12 @@ public class Game {
                     "wish to make.");
         }
         else {
-            result = gameService.addGame(gameData, request.get("gameName"));
+            try {
+                result = gameService.addGame(gameData, request.get("gameName"));
+            }
+            catch (InputException ex) {
+                result = inAndOut.makeErrorMessage(ex.getErrorCode(), ex.getMessage());
+            }
         }
         return inAndOut.responseToHTTP(result, ctx);
     }
@@ -64,8 +75,13 @@ public class Game {
                     "necessary information, please provide the necessary information in the format shown above.");
         }
         else {
-            result = gameService.updateGame(gameData, request.get("playerColor"), request.get("move"),
-                    request.get("gameName"), request.get("promotionPiece"));
+            try {
+                result = gameService.updateGame(gameData, request.get("playerColor"), request.get("move"),
+                        request.get("gameName"), request.get("promotionPiece"));
+            }
+            catch (InputException ex) {
+                result = inAndOut.makeErrorMessage(ex.getErrorCode(), ex.getMessage());
+            }
         }
         return inAndOut.responseToHTTP(result, ctx);
     }
@@ -80,7 +96,12 @@ public class Game {
             return newCtx;
         }
         else {
-            result = gameService.getGame(gameData, request.get("gameName"));
+            try {
+                result = gameService.getGame(gameData, request.get("gameName"));
+            }
+            catch (InputException ex) {
+                result = inAndOut.makeGameErrorMessage(ex.getErrorCode(), ex.getMessage());
+            }
             finalResult.add(result);
         }
         return inAndOut.getToHTTP(finalResult, ctx);
