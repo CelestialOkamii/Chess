@@ -1,9 +1,6 @@
 package chess;
 
-import java.util.Collection;
-import java.util.HashMap;
-import java.util.Map;
-import java.util.Objects;
+import java.util.*;
 
 /**
  * A class that can manage a chess game, making moves on a board
@@ -115,7 +112,7 @@ public class ChessGame {
         ChessPosition blackKingPos = getKingPos(TeamColor.BLACK);
         ChessPiece piece = currentBoard.getPiece(move.getStartPosition());
         if (piece == null) {
-            throw new InvalidMoveException("There is no piece to move in that spot");
+            throw new InvalidMoveException("Error: There is no piece to move in that spot");
         }
         if (piece.getTeamColor() == TeamColor.WHITE) {
             if (goodMove(TeamColor.WHITE, TeamColor.BLACK, move, whiteKingPos, whitePiecePos, blackPiecePos)) {
@@ -134,7 +131,13 @@ public class ChessGame {
                              ChessPosition myKingPos, Map<ChessPosition, ChessPiece> sameTeam,
                              Map<ChessPosition, ChessPiece> oppTeam) throws InvalidMoveException {
         ChessPiece piece = currentBoard.getPiece(move.getStartPosition());
-        Collection<ChessMove> validMoves = validMoves(move.getStartPosition());
+        Collection<ChessMove> validMoves;
+        if (piece != null) {
+            validMoves= validMoves(move.getStartPosition());
+        }
+        else {
+            validMoves = new ArrayList<>();
+        }
         boolean valid = false;
         for (ChessMove posMove : validMoves) {
             if (move.equals(posMove))  {
@@ -219,11 +222,9 @@ public class ChessGame {
     public void changeCheckmate(TeamColor color, boolean tOf) {
         if (color == TeamColor.WHITE) {
             whiteCheckmate = tOf;
-            isGameOver = true;
         }
         else {
             blackCheckmate = tOf;
-            isGameOver = true;
         }
     }
 
@@ -236,11 +237,9 @@ public class ChessGame {
      */
     public boolean isInCheckmate(TeamColor teamColor) {
         if (teamColor == TeamColor.WHITE) {
-            isGameOver = true;
             return whiteCheckmate;
         }
         else {
-            isGameOver = true;
             return blackCheckmate;
         }
     }
@@ -364,7 +363,6 @@ public class ChessGame {
         else {
             changeStalemate(color, rules.createsEnding(currentBoard, sameTeam, oppTeam, kingPos));
         }
-        isGameOver = true;
     }
 
 

@@ -83,11 +83,10 @@ public class GameDataAccess implements GameAccess{
              PreparedStatement statement = conn.prepareStatement(sql)) {
             statement.setString(1, toJson((ChessGame) game.get("game")));
             statement.setInt(2, Integer.parseInt(gameName));
-            statement.executeUpdate();
+            return statement.executeUpdate() > 0;
         } catch (SQLException ex) {
             throw new InputException("500", "Error: Internal error in updateGame");
         }
-        return true;
     }
 
 
@@ -154,10 +153,10 @@ public class GameDataAccess implements GameAccess{
         else {
             stmt = stringStmt;
         }
-        String gameName = (String) gameInfo;
+        String gameStuff = String.valueOf(gameInfo);;
         try (Connection conn = DatabaseManager.getConnection();
              PreparedStatement statement = conn.prepareStatement(stmt)) {
-            statement.setString(1, gameName);
+            statement.setString(1, gameStuff);
             ResultSet rs = statement.executeQuery();
             if (!rs.next()) {
                 throw new InputException("401", "Error: We were unable to find this game in our system, please choose" +
@@ -167,7 +166,7 @@ public class GameDataAccess implements GameAccess{
                 gameData.put("gameID", rs.getString("game_id"));
                 gameData.put("whiteUsername", rs.getString("white_username"));
                 gameData.put("blackUsername", rs.getString("black_username"));
-                gameData.put("gameName", gameName);
+                gameData.put("gameName", gameStuff);
                 gameData.put("game", fromJson(rs.getString("game")));
             }
         } catch (SQLException ex) {

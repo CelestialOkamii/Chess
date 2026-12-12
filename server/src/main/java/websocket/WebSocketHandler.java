@@ -37,11 +37,11 @@ public class WebSocketHandler {
         try {
             UserGameCommand command = gson.fromJson(
                     ctx.message(), UserGameCommand.class);
-            System.out.println("Received command: " + command.getCommandType());
             if (command == null || command.getCommandType() == null) {
                 sendError(ctx, "Error: You have not provided a valid command. Please choose one of the commands provided above.");
                 return;
             }
+            System.out.println("Received command: " + command.getCommandType());
             switch (command.getCommandType()) {
                 case CONNECT -> connect(ctx, command);
                 case MAKE_MOVE -> makeMove(ctx, command);
@@ -80,6 +80,9 @@ public class WebSocketHandler {
             throws InputException {
         Integer gameID = clientGames.get(ctx.sessionId());
         String username = clientUsers.get(ctx.sessionId());
+        System.out.println("CONNECTED SESSION: " + ctx.sessionId());
+        System.out.println("CONNECTED USER: " + username);
+        System.out.println("CONNECTED GAME: " + gameID);
         if (gameID == null || !gameID.equals(command.getGameID())) {
             sendError(ctx, "Error: You are not connected to this game.");
             return;
@@ -91,6 +94,14 @@ public class WebSocketHandler {
         ChessGame.TeamColor playerColor;
         System.out.println("Processing move...");
         System.out.println("Move: " + command.getMove());
+        System.out.println("Username: " + username);
+        System.out.println("White: " + white);
+        System.out.println("Black: " + black);
+        System.out.println("Current turn: " + game.getTeamTurn());
+        System.out.println("Game over: " + game.isGameOver());
+
+
+
         if (username.equals(white)) {
             playerColor = ChessGame.TeamColor.WHITE;
         }
@@ -102,6 +113,10 @@ public class WebSocketHandler {
             return;
         }
         ChessPiece piece = game.getBoard().getPiece(command.getMove().getStartPosition());
+
+        System.out.println("Piece: " + piece);
+        System.out.println("Piece color: " + (piece == null ? null : piece.getTeamColor()));
+
         if (piece == null || piece.getTeamColor() != playerColor) {
             sendError(ctx, "Error: You cannot move that piece.");
             return;
@@ -126,6 +141,8 @@ public class WebSocketHandler {
         }
         try {
             game.makeMove(command.getMove());
+            System.out.println("game.makeMove() succeeded");
+
             ChessGame.TeamColor nextTurn = game.getTeamTurn();
 
             System.out.println("Next turn: " + nextTurn);
@@ -134,7 +151,8 @@ public class WebSocketHandler {
             System.out.println("Is stalemate: " + game.isInStalemate(nextTurn));
             System.out.println("Game over: " + game.isGameOver());
         } catch (InvalidMoveException ex) {
-            System.out.println("There is an error going undetected");
+            System.out.println("Move failed: " + ex.getMessage());
+            ex.printStackTrace();
             sendError(ctx, ex.getMessage());
             return;
         }
@@ -156,9 +174,30 @@ public class WebSocketHandler {
             System.out.println("is in check");
             notification = nextTurn + " is in check!";
         }
+        System.out.println("MOVE SESSION: " + ctx.sessionId());
+        System.out.println("MOVE USER: " + username);
+        System.out.println("MOVE GAME: " + gameID);
+        System.out.println("WHITE: " + white);
+        System.out.println("BLACK: " + black);
+        System.out.println("TURN: " + game.getTeamTurn());
         details.put("game", game);
         gameData.updateGame(String.valueOf(gameID), details);
         System.out.println("Game saved.");
+        Map<String, Object> updatedDetails =
+                gameData.getGame(String.valueOf(gameID));
+
+        ChessGame updatedGame = (ChessGame) updatedDetails.get("game");
+
+
+        System.out.println("Game saved: " + gameData.updateGame(String.valueOf(gameID), details));
+
+        Map<String, Object> savedDetails = gameData.getGame(String.valueOf(gameID));
+        ChessGame savedGame = (ChessGame) savedDetails.get("game");
+
+        System.out.println("Saved turn: " + savedGame.getTeamTurn());
+        System.out.println("Saved game over: " + savedGame.isGameOver());
+        System.out.println("Saved turn: " + updatedGame.getTeamTurn());
+        System.out.println("Saved game over: " + updatedGame.isGameOver());
         ServerMessage response = new ServerMessage(game);
         sessions.broadcast(gameID, gson.toJson(response));
         if (notification != null) {

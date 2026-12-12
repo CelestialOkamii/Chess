@@ -14,6 +14,7 @@ public class WebSocketCommunicator implements WebSocket.Listener {
 
     private WebSocket webSocket;
     private final Gson gson = new GsonBuilder().enableComplexMapKeySerialization().create();
+    private final StringBuilder messageBuffer = new StringBuilder();
     private final Consumer<ServerMessage> messageHandler;
     private final String serverUrl;
 
@@ -58,12 +59,25 @@ public class WebSocketCommunicator implements WebSocket.Listener {
 
     @Override
     public CompletionStage<?> onText(WebSocket webSocket, CharSequence data, boolean last) {
+        messageBuffer.append(data);
+
+        if (!last) {
+            webSocket.request(1);
+            return null;
+        }
+
         try {
-            ServerMessage message = gson.fromJson(data.toString(), ServerMessage.class);
+            String messageData = messageBuffer.toString();
+            messageBuffer.setLength(0);
+            System.out.println("RAW SERVER MESSAGE: " + messageData);
+            ServerMessage message = gson.fromJson(messageData, ServerMessage.class);
             messageHandler.accept(message);
-        } catch (Exception ex) {
+        }
+        catch (Exception ex) {
             System.out.println("Error processing server message: " + ex.getMessage());
-        } finally {
+            messageBuffer.setLength(0);
+        }
+        finally {
             webSocket.request(1);
         }
         return null;
