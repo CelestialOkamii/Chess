@@ -126,19 +126,22 @@ public class PostloginRepl {
                         "Please follow the format provided in the help menu provided above.");
             }
         }
-        else if (command.equals("-observegame")) {
-            // -og gameID
+        else if (command.equals("-observe")) {
+            // -observe gameName
             if (params.length == 1) {
                 Map<String, Object> game = getGame(params[0]);
                 if (game.containsKey("isSuccessful")) {
                     output.giveError("post", "Error: The game you have chosen does not exist.");
                 }
                 else {
-                    result.put("gameID", params[0]);
+                    result.put("gameID", game.get("gameID"));
                     result.put("isSuccessful", "true");
                     result.put("playerColor", "white");
                     result.put("observing", true);
                 }
+            }
+            else {
+                output.giveError("post", "Error: Please provide a game name to observe.");
             }
         }
         else {

@@ -38,7 +38,12 @@ public class WebSocketCommunicator implements WebSocket.Listener {
             throw new IllegalStateException("WebSocket is not connected.");
         }
         String message = gson.toJson(command);
-        webSocket.sendText(message, true);
+        System.out.println("SENDING TO SERVER: " + message);
+        webSocket.sendText(message, true).whenComplete((result, error) -> {
+            if (error != null) {
+                System.out.println("WebSocket send failed: " + error.getMessage());
+            }
+        });
     }
 
 
@@ -83,8 +88,20 @@ public class WebSocketCommunicator implements WebSocket.Listener {
         return null;
     }
 
+
     @Override
     public void onError(WebSocket webSocket, Throwable error) {
-        System.out.println("WebSocket error: " + error.getMessage());
+        System.out.println("WEBSOCKET ERROR: " + error.getMessage());
+        error.printStackTrace();
     }
+
+
+    @Override
+    public CompletionStage<?> onClose(WebSocket webSocket, int statusCode, String reason) {
+        System.out.println("WEBSOCKET CLOSED: " + statusCode + " " + reason);
+        return null;
+    }
+
+
+
 }

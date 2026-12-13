@@ -28,6 +28,7 @@ public class WebSocketHandler {
 
 
     public void configure(WsConfig ws) {
+        ws.onConnect(ctx -> ctx.enableAutomaticPings());
         ws.onMessage(this::onMessage);
         ws.onClose(ctx -> removeClient(ctx));
     }
@@ -63,11 +64,6 @@ public class WebSocketHandler {
             return;
         }
         Map<String, Object> details = gameData.getGame(String.valueOf(command.getGameID()));
-        String white = (String) details.get("whiteUsername");
-        String black = (String) details.get("blackUsername");
-        if (!username.equals(white) && !username.equals(black)) {
-            //observers
-        }
         ChessGame game = (ChessGame) details.get("game");
         sessions.addSession(command.getGameID(), ctx);
         clientGames.put(ctx.sessionId(), command.getGameID());
@@ -188,8 +184,6 @@ public class WebSocketHandler {
 
         ChessGame updatedGame = (ChessGame) updatedDetails.get("game");
 
-
-        System.out.println("Game saved: " + gameData.updateGame(String.valueOf(gameID), details));
 
         Map<String, Object> savedDetails = gameData.getGame(String.valueOf(gameID));
         ChessGame savedGame = (ChessGame) savedDetails.get("game");

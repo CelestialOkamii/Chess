@@ -154,6 +154,10 @@ public class GameRepl {
 
 
     private boolean makeMove(String[] params) {
+        if (!isPlayer) {
+            output.giveError("game", "Error: Observers cannot make moves.");
+            return false;
+        }
         try {
             String start = params[0].toLowerCase();
             String end = params[1].toLowerCase();

@@ -51,7 +51,7 @@ public class DrawBoard {
                     currRow = row;
                     currCol = 9 - col;
                     rowLabel = 9 - row;
-                    colLabel = col;
+                    colLabel = 9 - col;
                     currTile1 = tiles1;
                     currTile2 = tiles2;
                 }
@@ -59,7 +59,7 @@ public class DrawBoard {
                     currRow = 9 - row;
                     currCol = col;
                     rowLabel = row;
-                    colLabel = 9 - col;
+                    colLabel = col;
                     currTile1 = tiles2;
                     currTile2 = tiles1;
                 }
@@ -103,6 +103,7 @@ public class DrawBoard {
             }
             builder.append("\n");
         }
+        System.out.println("BOARD COLOR: " + color);
         System.out.print(builder);
     }
 
