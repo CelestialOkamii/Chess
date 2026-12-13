@@ -88,7 +88,6 @@ public class PostloginRepl {
                     result.put("gameID", gameID.get("gameID"));
                     result.put("playerColor", params[1]);
                     result.put("isSuccessful", "true");
-                    System.out.println("Game ID: " + gameID);
                 }
             }
             else {
@@ -114,7 +113,6 @@ public class PostloginRepl {
                         joinGame(params[0], params[1]);
                         result.put("isSuccessful", "true");
                         result.put("playerColor", params[1]);
-                        System.out.println("Game ID: " + gameID);
                     }
                 }
                 else {

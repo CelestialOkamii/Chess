@@ -2,7 +2,7 @@ package passoff.server.server;
 
 import com.google.gson.GsonBuilder;
 
-public class TestFactory {
+public class TestFactory2 {
 
     /*
      * Changing the return value will change how long tests will wait for the server to send messages.

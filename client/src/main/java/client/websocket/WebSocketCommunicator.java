@@ -38,7 +38,6 @@ public class WebSocketCommunicator implements WebSocket.Listener {
             throw new IllegalStateException("WebSocket is not connected.");
         }
         String message = gson.toJson(command);
-        System.out.println("SENDING TO SERVER: " + message);
         webSocket.sendText(message, true).whenComplete((result, error) -> {
             if (error != null) {
                 System.out.println("WebSocket send failed: " + error.getMessage());
@@ -74,7 +73,6 @@ public class WebSocketCommunicator implements WebSocket.Listener {
         try {
             String messageData = messageBuffer.toString();
             messageBuffer.setLength(0);
-            System.out.println("RAW SERVER MESSAGE: " + messageData);
             ServerMessage message = gson.fromJson(messageData, ServerMessage.class);
             messageHandler.accept(message);
         }

@@ -34,4 +34,16 @@ public class WebSocketSessions {
             }
         }
     }
+
+
+    public void broadcastExcept(Integer gameID, String excludedSessionID, String message) {
+        Map<String, WsContext> gameSessions = sessions.get(gameID);
+        if (gameSessions != null) {
+            for (Map.Entry<String, WsContext> entry : gameSessions.entrySet()) {
+                if (!entry.getKey().equals(excludedSessionID)) {
+                    entry.getValue().send(message);
+                }
+            }
+        }
+    }
 }
