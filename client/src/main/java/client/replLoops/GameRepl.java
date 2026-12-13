@@ -144,10 +144,12 @@ public class GameRepl {
                 System.out.println();
                 redrawBoard();
                 gameLoaded = true;
-            } else if (message.getServerMessageType().toString().equals("ERROR")) {
+            }
+            else if (message.getServerMessageType().toString().equals("ERROR")) {
                 System.out.println();
                 System.out.println(message.getErrorMessage());
-            } else if (message.getServerMessageType().toString().equals("NOTIFICATION")) {
+            }
+            else if (message.getServerMessageType().toString().equals("NOTIFICATION")) {
                 System.out.println();
                 System.out.println(message.getMessage());
             }
@@ -236,11 +238,7 @@ public class GameRepl {
 
 
     private boolean leaveGame() {
-        UserGameCommand command = new UserGameCommand(
-                UserGameCommand.CommandType.LEAVE,
-                authToken,
-                Integer.parseInt(gameID)
-        );
+        UserGameCommand command = new UserGameCommand(UserGameCommand.CommandType.LEAVE, authToken, Integer.parseInt(gameID));
         communicator.send(command);
         communicator.disconnect();
         hasLeftGame = true;
@@ -256,11 +254,7 @@ public class GameRepl {
             System.out.println("Resignation cancelled.");
             return false;
         }
-        UserGameCommand command = new UserGameCommand(
-                UserGameCommand.CommandType.RESIGN,
-                authToken,
-                Integer.parseInt(gameID)
-        );
+        UserGameCommand command = new UserGameCommand(UserGameCommand.CommandType.RESIGN, authToken, Integer.parseInt(gameID));
         communicator.send(command);
         return true;
     }

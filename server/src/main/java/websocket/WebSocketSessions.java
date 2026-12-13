@@ -18,7 +18,6 @@ public class WebSocketSessions {
         Map<String, WsContext> gameSessions = sessions.get(gameID);
         if (gameSessions != null) {
             gameSessions.remove(session.sessionId());
-
             if (gameSessions.isEmpty()) {
                 sessions.remove(gameID);
             }

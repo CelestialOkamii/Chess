@@ -26,10 +26,7 @@ public class WebSocketCommunicator implements WebSocket.Listener {
 
     public void connect() throws Exception {
         String wsUrl = serverUrl.replaceFirst("^http", "ws") + "/ws";
-        webSocket = HttpClient.newHttpClient()
-                .newWebSocketBuilder()
-                .buildAsync(URI.create(wsUrl), this)
-                .join();
+        webSocket = HttpClient.newHttpClient().newWebSocketBuilder().buildAsync(URI.create(wsUrl), this).join();
     }
 
 
@@ -64,12 +61,10 @@ public class WebSocketCommunicator implements WebSocket.Listener {
     @Override
     public CompletionStage<?> onText(WebSocket webSocket, CharSequence data, boolean last) {
         messageBuffer.append(data);
-
         if (!last) {
             webSocket.request(1);
             return null;
         }
-
         try {
             String messageData = messageBuffer.toString();
             messageBuffer.setLength(0);
@@ -99,7 +94,4 @@ public class WebSocketCommunicator implements WebSocket.Listener {
         System.out.println("WEBSOCKET CLOSED: " + statusCode + " " + reason);
         return null;
     }
-
-
-
 }

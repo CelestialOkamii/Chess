@@ -36,8 +36,7 @@ public class WebSocketHandler {
 
     private void onMessage(WsMessageContext ctx) {
         try {
-            UserGameCommand command = gson.fromJson(
-                    ctx.message(), UserGameCommand.class);
+            UserGameCommand command = gson.fromJson(ctx.message(), UserGameCommand.class);
             if (command == null || command.getCommandType() == null) {
                 sendError(ctx, "Error: You have not provided a valid command. Please choose one of the commands provided above.");
                 return;
