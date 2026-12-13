@@ -9,6 +9,7 @@ import java.util.*;
 public class PreloginRepl {
     private final ServerFacade facade;
     private final ClientOutput output;
+    private Scanner scanner;
     private boolean isRunning = true;
     String authToken;
 
@@ -18,6 +19,7 @@ public class PreloginRepl {
     }
 
     public void run(Scanner scanner) {
+        this.scanner = scanner;
         output.opening();
         while (isRunning) {
             System.out.print("\u001B[38;2;190;190;190m<Logged Out>\u001B[0m");
@@ -37,7 +39,7 @@ public class PreloginRepl {
         Map<String, String> operation = chooseRoute(command, params);
         if (!command.equals("-quit")) {
             if (operation.containsKey("authToken")) {
-                new PostloginRepl(facade, output, authToken).run(new Scanner(System.in));
+                new PostloginRepl(facade, output, authToken).run(scanner);
             }
         }
         else {

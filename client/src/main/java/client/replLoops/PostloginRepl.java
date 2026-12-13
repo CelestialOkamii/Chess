@@ -2,16 +2,15 @@ package client.replLoops;
 
 import chess.*;
 import client.ClientOutput;
-import client.DrawBoard;
 import client.FriendlyException;
 import client.serverRequests.ServerFacade;
-
 import java.util.*;
 
 public class PostloginRepl {
 
     private final ServerFacade facade;
     private final ClientOutput output;
+    private Scanner scanner;
     private boolean isRunning = true;
     private String authToken;
 
@@ -22,6 +21,7 @@ public class PostloginRepl {
     }
 
     public void run(Scanner scanner) {
+        this.scanner = scanner;
         output.givePostHelp();
         while (isRunning) {
             System.out.print("\u001B[38;2;190;190;190m<Logged In>\u001B[0m");
@@ -44,7 +44,7 @@ public class PostloginRepl {
                     isRunning = false;
                 }
                 else if (!command.equals("-gamelist")) {
-                    new GameRepl(facade, output, authToken, operationInfo).run(new Scanner(System.in));
+                    new GameRepl(facade, output, authToken, operationInfo).run(scanner);
                 }
                 else if (!operationInfo.containsKey("isEmpty")) {
                     output.giveGameList((List<Map<String, Object>>) operationInfo.get("games"));

@@ -203,8 +203,8 @@ public class WebSocketHandler {
     private void leave(WsContext ctx, UserGameCommand command) throws InputException {
         Integer gameID = clientGames.get(ctx.sessionId());
         String username = clientUsers.get(ctx.sessionId());
-        if (gameID == null || username == null) {
-            sendError(ctx, "Error: You are not connected to a game.");
+        if (gameID == null || username == null || !gameID.equals(command.getGameID())) {
+            sendError(ctx, "Error: You are not connected to this game.");
             return;
         }
         Map<String, Object> details = gameData.getGame(String.valueOf(gameID));
@@ -219,8 +219,15 @@ public class WebSocketHandler {
         sessions.removeSession(gameID, ctx);
         clientGames.remove(ctx.sessionId());
         clientUsers.remove(ctx.sessionId());
-        sessions.broadcast(gameID, gson.toJson(new ServerMessage(ServerMessage.ServerMessageType.NOTIFICATION,
-                        username + " has left the game.")));
+        String message;
+        if (username.equals(white) || username.equals(black)) {
+            message = username + " has left the game.";
+        }
+        else {
+            message = username + " has stopped observing the game.";
+        }
+        sessions.broadcast(gameID, gson.toJson(
+                new ServerMessage(ServerMessage.ServerMessageType.NOTIFICATION, message)));
     }
 
 

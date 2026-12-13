@@ -20,8 +20,10 @@ public class GameRepl {
     private boolean isPlayer = true;
     private Scanner scanner;
     private ChessGame currentGame;
+    private volatile boolean gameLoaded = false;
     private boolean hasLeftGame = false;
-    private boolean gameLoaded = false;
+    private boolean waitingForInput = false;
+    private final Object consoleLock = new Object();
 
 
     public GameRepl(ServerFacade facade, ClientOutput output, String authToken, Map<String, Object> gameInfo) {
@@ -35,15 +37,13 @@ public class GameRepl {
         }
     }
 
+
     public void run(Scanner scanner) {
         this.scanner = scanner;
         try {
             communicator = new WebSocketCommunicator(facade.getServerUrl(), this::handleServerMessage);
             communicator.connect();
-            UserGameCommand command = new UserGameCommand(
-                    UserGameCommand.CommandType.CONNECT,
-                    authToken,
-                    Integer.parseInt(gameID)
+            UserGameCommand command = new UserGameCommand(UserGameCommand.CommandType.CONNECT, authToken, Integer.parseInt(gameID)
             );
             communicator.send(command);
         } catch (Exception ex) {
@@ -60,11 +60,18 @@ public class GameRepl {
             }
         }
         while (isRunning) {
-            System.out.print("\u001B[38;2;190;190;190m<In Game>\u001B[0m");
+            synchronized (consoleLock) {
+                waitingForInput = true;
+                printPrompt();
+            }
             String line = scanner.nextLine();
+            synchronized (consoleLock) {
+                waitingForInput = false;
+            }
             eval(line);
         }
     }
+
 
     public void eval(String input) {
         try {
@@ -131,15 +138,28 @@ public class GameRepl {
 
 
     private void handleServerMessage(ServerMessage message) {
-        if (message.getServerMessageType().toString().equals("LOAD_GAME")) {
-            currentGame = message.getGame();
-            redrawBoard();
-            gameLoaded = true;
-        } else if (message.getServerMessageType().toString().equals("ERROR")) {
-            System.out.println(message.getErrorMessage());
-        } else if (message.getServerMessageType().toString().equals("NOTIFICATION")) {
-            System.out.println(message.getMessage());
+        synchronized (consoleLock) {
+            if (message.getServerMessageType().toString().equals("LOAD_GAME")) {
+                currentGame = message.getGame();
+                System.out.println();
+                redrawBoard();
+                gameLoaded = true;
+            } else if (message.getServerMessageType().toString().equals("ERROR")) {
+                System.out.println();
+                System.out.println(message.getErrorMessage());
+            } else if (message.getServerMessageType().toString().equals("NOTIFICATION")) {
+                System.out.println();
+                System.out.println(message.getMessage());
+            }
+            if (waitingForInput && isRunning) {
+                printPrompt();
+            }
         }
+    }
+
+
+    private void printPrompt() {
+        System.out.print("\u001B[38;2;190;190;190m<In Game>\u001B[0m");
     }
 
 
@@ -147,8 +167,10 @@ public class GameRepl {
         if (currentGame == null) {
             return false;
         }
-        System.out.println();
-        new DrawBoard().drawBoard(color, currentGame.getBoard());
+        synchronized (consoleLock) {
+            System.out.println();
+            new DrawBoard().drawBoard(color, currentGame.getBoard());
+        }
         return true;
     }
 
